@@ -8,7 +8,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Mutex, OnceLock};
 
 use egui::RichText;
-use rustudio_account::{CookieSource, SavedAccount};
+use rustudio_account::{CookieSource, FailureKind, SavedAccount};
 use crate::studio_ui::theme;
 
 struct AvatarHeadshotCache {
@@ -100,6 +100,10 @@ pub(crate) use destination::Picker;
 
 impl Editor {
     pub fn account_window(&mut self, ctx: &egui::Context) {
+        self.game.account.focus_changed(ctx.input(|i| i.focused));
+        if let Some(wait) = self.game.account.retry_in() {
+            ctx.request_repaint_after(wait);
+        }
         if self.game.account.open || self.cloud_upload_mode().is_some() {
             self.game.account.restore();
         }
@@ -187,13 +191,14 @@ impl Editor {
         let accounts = a.accounts();
         let signed = a.signed_in();
         let checking = matches!(a.state, SessionState::Checking(_));
+        let offline = a.offline();
         let active = a.active_id();
         let me = active.and_then(|id| accounts.iter().find(|x| x.id == id).cloned());
 
         // Who is signed in.
         pad(ui, 14.0, 14.0, |ui| {
             ui.horizontal(|ui| {
-                match (&me, signed || checking) {
+                match (&me, signed || checking || offline) {
                     (Some(m), true) => a.head_widget(ui, m.id, &m.name, 44.0),
                     _ => icon_plate(ui, "user", 44.0),
                 }
@@ -219,6 +224,14 @@ impl Editor {
                                 ui.label(RichText::new("Checking with Roblox…").size(12.0).color(pal.text_muted));
                             });
                         }
+                        (Some(m), false, false) if offline => {
+                            ui.label(RichText::new(disp(m)).size(15.0).strong().color(pal.text));
+                            ui.add_space(2.0);
+                            ui.label(RichText::new(format!("@{} · offline, saved profile", m.name)).size(12.0).color(pal.text_muted));
+                        }
+                        _ if offline => {
+                            ui.label(RichText::new("Offline").size(15.0).strong().color(pal.text));
+                        }
                         _ => {
                             ui.label(RichText::new("Not signed in").size(15.0).strong().color(pal.text));
                             ui.add_space(2.0);
@@ -227,16 +240,29 @@ impl Editor {
                     }
                 });
             });
-            if let SessionState::SignedOut(why) = &a.state {
-                if why != "signed out" && !why.starts_with("signed out (") {
-                    ui.add_space(10.0);
-                    ui.label(RichText::new(why).size(12.0).color(pal.warning));
+            let problem = match &a.state {
+                SessionState::SignedOut(why) => signed_out_notice(why),
+                SessionState::Offline { kind, .. } => Some(offline_notice(*kind).to_string()),
+                _ => None,
+            };
+            if let Some(text) = problem {
+                ui.add_space(10.0);
+                ui.add(egui::Label::new(RichText::new(text).size(12.0).color(pal.warning)).wrap());
+            }
+            if offline {
+                ui.add_space(8.0);
+                let retry = egui::Button::new(RichText::new("Try again").color(pal.text_on_accent))
+                    .fill(pal.accent)
+                    .corner_radius(8.0)
+                    .min_size(egui::vec2(ui.available_width(), 36.0));
+                if ui.add_enabled(!a.busy(), retry).clicked() {
+                    todo = Some(Do::Retry);
                 }
             }
         });
         divider(ui);
 
-        if a.adding || (!signed && !checking && accounts.is_empty()) {
+        if a.adding || (!signed && !checking && !offline && accounts.is_empty()) {
             // Add account: one field, one button.
             pad(ui, 14.0, 12.0, |ui| {
                 ui.label(RichText::new("Add account").size(13.0).strong().color(pal.text));
@@ -376,7 +402,7 @@ impl Editor {
         } else {
             // Other accounts: click to switch.
             let others: Vec<&SavedAccount> =
-                accounts.iter().filter(|x| Some(x.id) != active || !(signed || checking)).collect();
+                accounts.iter().filter(|x| Some(x.id) != active || !(signed || checking || offline)).collect();
             if !others.is_empty() {
                 ui.add_space(6.0);
                 for x in &others {
@@ -433,7 +459,7 @@ impl Editor {
             ui.add_space(6.0);
             divider(ui);
             ui.add_space(6.0);
-            if signed {
+            if signed || offline {
                 if pop_row(ui, "logout", "Sign out", !a.busy()).clicked() {
                     todo = Some(Do::SignOut);
                 }
@@ -470,6 +496,7 @@ impl Editor {
                 a.remove_account(id);
             }
             Some(Do::SignOut) => a.sign_out(),
+            Some(Do::Retry) if a.offline() => a.retry_now(),
             Some(Do::Retry) => a.sign_in(),
             Some(Do::BrowserSignIn) => a.browser_sign_in(),
             None => {}
@@ -483,7 +510,10 @@ impl Editor {
         let signed = self.game.account.signed_in();
         let fill = if signed { pal.accent } else { pal.pill_bg };
         ui.painter().circle_filled(r.center(), r.width() * 0.5, fill);
-        if let Some(id) = self.game.account.user_id() {
+        let shown = self.game.account.user_id().or_else(|| {
+            self.game.account.offline().then(|| self.game.account.active_id()).flatten()
+        });
+        if let Some(id) = shown {
             if let Some(tex) = poll_circular_headshot(ui.ctx(), id)
                 .or_else(|| self.game.account.head_texture(id).cloned())
             {
@@ -495,6 +525,29 @@ impl Editor {
         rustudio_engine::ti::paint(ui.painter(), r.shrink(5.0), "user", icon_col);
     }
 
+}
+
+/// What to tell the person about a session Roblox didn't accept. Nothing for
+/// a plain sign-out or when there was never a session.
+fn signed_out_notice(why: &str) -> Option<String> {
+    if why == "signed out" || why.starts_with("signed out (no session") || why.starts_with("signed out (session closed") {
+        None
+    } else if why.contains("HTTP 401") {
+        Some("Your Roblox session has expired. Sign in again.".into())
+    } else if why.contains("HTTP 403") {
+        Some("Roblox refused this session. Sign in again from this device.".into())
+    } else {
+        Some(why.to_string())
+    }
+}
+
+fn offline_notice(kind: FailureKind) -> &'static str {
+    match kind {
+        FailureKind::Network => "Can't reach Roblox. Check your internet connection. Your session is kept.",
+        FailureKind::Server => "Roblox is not responding properly right now. Your session is kept.",
+        FailureKind::Data => "Got an unreadable reply (a Wi-Fi login page?). Your session is kept.",
+        FailureKind::Auth => "Roblox refused this session. Sign in again.",
+    }
 }
 
 fn disp(a: &SavedAccount) -> &str {

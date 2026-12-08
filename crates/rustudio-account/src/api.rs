@@ -6,7 +6,7 @@ use std::io::Read;
 use serde::Serialize;
 
 use crate::config::AccountConfig;
-use crate::session::{self, Cookie, CookieSource, ProfileCache, Session};
+use crate::session::{self, Cookie, CookieSource, FailureKind, ProfileCache, Session};
 use crate::{Error, Result};
 
 /// Public develop endpoints used for experience and place names.
@@ -393,8 +393,10 @@ pub struct PublishResult {
 pub enum SignedOut {
     /// No cookie in the keyring or the import file (or the person signed out).
     NoCookie,
-    /// Roblox didn't accept the cookie, or couldn't be asked.
+    /// Roblox didn't accept the cookie (or it couldn't be used).
     Rejected(String),
+    /// Roblox couldn't be asked: the session is kept and worth retrying.
+    Unreachable { kind: FailureKind, why: String },
 }
 
 impl SignedOut {
@@ -404,7 +406,7 @@ impl SignedOut {
                 "signed out (no session: put the .ROBLOSECURITY value in {} with mode 600)",
                 session::cookie_file().display()
             ),
-            SignedOut::Rejected(why) => why.clone(),
+            SignedOut::Rejected(why) | SignedOut::Unreachable { why, .. } => why.clone(),
         }
     }
 }
@@ -436,8 +438,13 @@ impl Client {
         cookie: Cookie,
         source: CookieSource,
     ) -> std::result::Result<Client, SignedOut> {
-        let session = Session::validate(cookie).map_err(|e| SignedOut::Rejected(e.0))?;
-        let avatar = session.avatar_json().ok();
+        let previous = ProfileCache::load(&cookie).and_then(|c| c.avatar);
+        let session = Session::validate_classified(cookie).map_err(|e| match e.kind {
+            FailureKind::Auth => SignedOut::Rejected(e.message),
+            kind => SignedOut::Unreachable { kind, why: e.message },
+        })?;
+        // A failed avatar fetch keeps the one cached for this session.
+        let avatar = session.avatar_json().ok().or(previous);
         let _ = ProfileCache {
             key: session.cookie().cache_key(),
             profile: session.profile.clone(),

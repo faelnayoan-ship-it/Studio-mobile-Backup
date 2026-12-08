@@ -33,7 +33,7 @@ pub use cloud::{
     OpenMode, SaveOutcome, TeamCreateStatus, UniverseCollaborator, UserSearchHit,
 };
 pub use config::{AccountConfig, Bookmark, SavedAccount};
-pub use session::{Cookie, CookieSource, Profile, ProfileCache, Session};
+pub use session::{Cookie, CookieSource, FailureKind, Profile, ProfileCache, Session};
 pub use store::PublishKeyStore;
 
 /// Errors produced by the account layer. Kept as plain strings so they can be

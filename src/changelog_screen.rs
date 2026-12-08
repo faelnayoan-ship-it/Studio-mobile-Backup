@@ -14,7 +14,7 @@ use egui::{Color32, CornerRadius, FontId, RichText, Sense, Stroke, Vec2};
 
 use crate::studio_ui::theme;
 
-const RELEASES_FEED: &str = "https://api.github.com/repos/GoyDevv/Rustudio-Android/releases";
+const RELEASES_FEED: &str = "https://api.github.com/repos/faelnayoan-ship-it/Studio-mobile-Backup/releases";
 const ANIM_DURATION_SECS: f32 = 0.22;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -260,7 +260,7 @@ impl ChangelogScreen {
                         crate::icons::logo(ui, 44.0);
                         ui.add_space(10.0);
                         ui.label(
-                            RichText::new(format!("What's New in Rustudio {}", release.version))
+                            RichText::new(format!("What's New in STUDIO MOBILE {}", release.version))
                                 .size(24.0)
                                 .strong()
                                 .color(pal.text),

@@ -473,8 +473,21 @@ impl ProfileCache {
         if let Some(d) = path.parent() {
             std::fs::create_dir_all(d)?;
         }
-        std::fs::write(path, serde_json::to_string_pretty(self)?)?;
+        // Written beside the file and renamed over it: a process killed
+        // mid-write must not leave a half profile behind.
+        let tmp = path.with_extension("json.tmp");
+        std::fs::write(&tmp, serde_json::to_string_pretty(self)?)?;
+        std::fs::rename(tmp, path)?;
         Ok(())
+    }
+
+    /// Moves the cache entry to a rotated cookie, so the saved profile is
+    /// still found on a later start without a network.
+    fn rekey(old: &Cookie, new: &Cookie) {
+        if let Some(mut c) = Self::load(old) {
+            c.key = new.cache_key();
+            let _ = c.save();
+        }
     }
 
     pub fn clear() {
@@ -613,6 +626,7 @@ fn rotation_value(headers: &ureq::http::HeaderMap) -> Option<Cookie> {
 /// back on the next start.
 fn persist_rotation(new: &Cookie, old: &Cookie, user_id: u64) {
     let _storage = SESSION_STORAGE.lock().unwrap_or_else(|e| e.into_inner());
+    ProfileCache::rekey(old, new);
     let active = keyring_cookie().is_some_and(|c| c.0 == old.0);
     let saved_active = active && secret_store(KEYRING_KEY, new).is_ok();
     // An old downloader must not restore a forgotten or replaced account.
@@ -662,14 +676,39 @@ fn validate_failure_message(status: u16, text: &str, challenged: bool) -> String
     }
 }
 
+/// Why a session check failed. Only [`FailureKind::Auth`] says anything
+/// about the session itself; the others leave it unverified, not refused.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FailureKind {
+    /// Roblox refused the cookie (401 / 403).
+    Auth,
+    /// Roblox couldn't be reached.
+    Network,
+    /// Roblox answered with another status (429, 5xx, a redirect).
+    Server,
+    /// A 200 that isn't a profile (a captive portal, a cut-off reply).
+    Data,
+}
+
+#[derive(Debug, Clone)]
+pub struct ValidateError {
+    pub kind: FailureKind,
+    pub message: String,
+}
+
 impl Session {
     /// Asks Roblox who the cookie belongs to. Err(SIGNED_OUT…) when it isn't
     /// accepted; the cookie never appears in the error.
     pub fn validate(cookie: Cookie) -> Result<Session> {
+        Self::validate_classified(cookie).map_err(|e| Error(e.message))
+    }
+
+    /// [`Session::validate`], saying what kind of failure it was.
+    pub fn validate_classified(cookie: Cookie) -> std::result::Result<Session, ValidateError> {
         Self::validate_at(cookie, AUTHENTICATED_URL)
     }
 
-    fn validate_at(cookie: Cookie, url: &str) -> Result<Session> {
+    fn validate_at(cookie: Cookie, url: &str) -> std::result::Result<Session, ValidateError> {
         let agent = session_agent();
         let cookie_header = cookie.header();
         let (status, text, rotated, challenged) = crate::http::retry_idempotent(
@@ -689,12 +728,21 @@ impl Session {
             },
             |(status, _, _, _)| Some(*status),
         )
-        .map_err(|e| Error(format!("{SIGNED_OUT} (could not reach Roblox: {e})")))?;
+        .map_err(|e| ValidateError {
+            kind: FailureKind::Network,
+            message: format!("{SIGNED_OUT} (could not reach Roblox: {e})"),
+        })?;
         if status != 200 {
-            return Err(Error(validate_failure_message(status, &text, challenged)));
+            let kind = match status {
+                401 | 403 => FailureKind::Auth,
+                _ => FailureKind::Server,
+            };
+            return Err(ValidateError { kind, message: validate_failure_message(status, &text, challenged) });
         }
-        let profile: Profile = serde_json::from_str(&text)
-            .map_err(|_| Error(format!("{SIGNED_OUT} (unexpected reply from Roblox)")))?;
+        let profile: Profile = serde_json::from_str(&text).map_err(|_| ValidateError {
+            kind: FailureKind::Data,
+            message: format!("{SIGNED_OUT} (unexpected reply from Roblox)"),
+        })?;
         // Roblox hands out the next `.ROBLOSECURITY` value on the identity
         // call when the stored one is outdated. Using it from here on is what
         // keeps asset delivery working: it already refuses an outdated value
@@ -1621,6 +1669,33 @@ mod tests {
         assert_eq!(seen.load(Ordering::SeqCst), 2);
     }
 
+    /// One reply (to each of up to three attempts) from a local server.
+    fn failing_kind(reply: &'static str) -> FailureKind {
+        use std::io::{Read, Write};
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/", l.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for s in l.incoming().take(3) {
+                let mut s = s.unwrap();
+                let _ = s.read(&mut [0u8; 4096]);
+                let _ = s.write_all(reply.as_bytes());
+            }
+        });
+        Session::validate_at(Cookie::new("made-up").unwrap(), &url).unwrap_err().kind
+    }
+
+    #[test]
+    fn validation_failures_are_classified() {
+        let head = "Content-Length: 0\r\nConnection: close\r\n\r\n";
+        let r = |s: &str| -> &'static str { Box::leak(format!("HTTP/1.1 {s}\r\n{head}").into_boxed_str()) };
+        assert_eq!(failing_kind(r("401 Unauthorized")), FailureKind::Auth);
+        assert_eq!(failing_kind(r("503 Unavailable")), FailureKind::Server);
+        assert_eq!(failing_kind(r("429 Too Many")), FailureKind::Server);
+        assert_eq!(failing_kind(r("200 OK")), FailureKind::Data);
+        let closed = Session::validate_at(Cookie::new("made-up").unwrap(), "http://127.0.0.1:1/");
+        assert_eq!(closed.unwrap_err().kind, FailureKind::Network);
+    }
+
     #[test]
     fn cookie_never_prints() {
         let c = Cookie::new(".ROBLOSECURITY=_|WARNING:-secret-value-123\n").unwrap();
@@ -1683,19 +1758,19 @@ mod tests {
         assert_eq!(session.profile.id, 42);
         assert_eq!(session.profile.name, "Builder");
 
-        let err_401 = Session::validate_at(cookie.clone(), &format!("{}/expired", server.base)).unwrap_err().0;
+        let err_401 = Session::validate_at(cookie.clone(), &format!("{}/expired", server.base)).unwrap_err().message;
         assert!(err_401.starts_with(SIGNED_OUT), "{err_401}");
         assert!(err_401.contains("expired or invalid"), "{err_401}");
         assert!(err_401.contains("HTTP 401"), "{err_401}");
         assert!(!cookie.appears_in(&err_401));
 
-        let err_403 = Session::validate_at(cookie.clone(), &format!("{}/blocked", server.base)).unwrap_err().0;
+        let err_403 = Session::validate_at(cookie.clone(), &format!("{}/blocked", server.base)).unwrap_err().message;
         assert!(err_403.starts_with(SIGNED_OUT), "{err_403}");
         assert!(err_403.contains("blocked"), "{err_403}");
         assert!(err_403.contains("HTTP 403"), "{err_403}");
         assert!(!cookie.appears_in(&err_403));
 
-        let err_chal = Session::validate_at(cookie.clone(), &format!("{}/challenged", server.base)).unwrap_err().0;
+        let err_chal = Session::validate_at(cookie.clone(), &format!("{}/challenged", server.base)).unwrap_err().message;
         assert!(err_chal.contains("extra verification"), "{err_chal}");
 
         let reqs = server.requests();

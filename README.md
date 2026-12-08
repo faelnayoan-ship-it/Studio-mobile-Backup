@@ -2,7 +2,9 @@
   <img src="assets/icons/rustudio-256.png" width="128" alt="rustudio icon">
 </p>
 
-<h1 align="center">rustudio (Android)</h1>
+<h1 align="center">STUDIO MOBILE</h1>
+
+<p align="center">A modified version of <a href="https://github.com/GoyDevv/Rustudio-Android">Rustudio</a>, distributed under GPL-3.0-or-later.</p>
 
 <p align="center">
   <a href="https://discord.gg/8EX6cpgsRx"><img src="https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white" alt="Join the rustudio Discord"></a>

@@ -6,10 +6,11 @@
 
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::{channel, Receiver, Sender};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::Instant;
 
-use rustudio_account::{AccountConfig, Client, CookieSource, Profile, PublishKeyStore, SavedAccount, SignedOut};
+use rustudio_account::{AccountConfig, Client, CookieSource, FailureKind, Profile, PublishKeyStore, SavedAccount, SignedOut};
 
 use rustudio_core::log::Level;
 use rustudio_engine::theme;
@@ -24,6 +25,13 @@ enum Msg {
     /// A switch or add that failed; the previous session was kept.
     Failed(String),
     SignedOut(String),
+    /// Roblox couldn't be asked; the saved session is kept.
+    Offline {
+        cached: Option<Profile>,
+        kind: FailureKind,
+        why: String,
+    },
+    AvatarFailed,
     CachedName(Option<String>),
     Avatar(Box<rustudio_engine::avatar::AvatarLook>),
     Done,
@@ -37,6 +45,18 @@ pub enum SessionState {
     SignedIn(String),
     /// "signed out" and why (never the cookie).
     SignedOut(String),
+    /// The session couldn't be checked (network or server). Not signed in,
+    /// not signed out: the saved profile (if any) is only for display.
+    Offline { who: Option<String>, kind: FailureKind },
+}
+
+/// Seconds before each automatic session check after a failed one. After the
+/// last, only the person (or coming back to the app) asks again.
+const RETRY_DELAYS: [u64; 6] = [2, 4, 8, 16, 32, 60];
+const AVATAR_RETRIES: u32 = 3;
+
+fn retry_delay(attempt: u32) -> Option<std::time::Duration> {
+    RETRY_DELAYS.get(attempt as usize).map(|s| std::time::Duration::from_secs(*s))
 }
 
 pub struct Account {
@@ -68,6 +88,13 @@ pub struct Account {
     adding_pending: bool,
     /// A Quick Sign-in in progress (Sign in with your browser).
     pub quick: Option<QuickView>,
+    retry_attempt: u32,
+    retry_at: Option<Instant>,
+    avatar_failures: u32,
+    avatar_retry_at: Option<Instant>,
+    /// Bumped by sign-out: a check that started before it is discarded.
+    epoch: Arc<AtomicU64>,
+    was_focused: bool,
 }
 
 /// What the Quick Sign-in job shares with the panel: the code to show, a
@@ -116,6 +143,12 @@ impl Account {
             heads_asked: HashSet::new(),
             adding_pending: false,
             quick: None,
+            retry_attempt: 0,
+            retry_at: None,
+            avatar_failures: 0,
+            avatar_retry_at: None,
+            epoch: Arc::new(AtomicU64::new(0)),
+            was_focused: true,
         }
     }
 
@@ -162,7 +195,10 @@ impl Account {
                     let _ = tx.send(Msg::Avatar(Box::new(look)));
                     Ok(())
                 }
-                Err(e) => Err(rustudio_account::Error::new(e)),
+                Err(e) => {
+                    let _ = tx.send(Msg::AvatarFailed);
+                    Err(rustudio_account::Error::new(e))
+                }
             }
         });
     }
@@ -243,6 +279,8 @@ impl Account {
             SessionState::Checking(Some(w)) => format!("Roblox: checking {w}…"),
             SessionState::Checking(None) => "Roblox: checking…".into(),
             SessionState::SignedOut(_) => "Roblox: signed out".into(),
+            SessionState::Offline { who: Some(w), .. } => format!("Roblox: offline ({w})"),
+            SessionState::Offline { who: None, .. } => "Roblox: offline".into(),
         }
     }
 
@@ -270,6 +308,16 @@ impl Account {
                             }
                         ),
                     ));
+                    // Back from offline: lists loaded meanwhile are stale.
+                    if self.retry_attempt > 0 {
+                        self.changed = true;
+                    }
+                    self.retry_attempt = 0;
+                    self.retry_at = None;
+                    self.avatar_failures = 0;
+                    // Headshots that failed to load are asked for again.
+                    let heads = &self.heads;
+                    self.heads_asked.retain(|i| heads.contains_key(i));
                     if self.user != Some(profile.id) {
                         self.changed = self.user.is_some() || self.changed;
                         self.user = Some(profile.id);
@@ -303,6 +351,31 @@ impl Account {
                     self.profile = None;
                     self.avatar = None;
                     self.avatar_requested = false;
+                    self.retry_at = None;
+                    self.retry_attempt = 0;
+                }
+                Msg::Offline { cached, kind, why } => {
+                    logs.push((Level::Info, format!("Roblox: {why}")));
+                    self.adding_pending = false;
+                    let id = cached.as_ref().map(|p| p.id);
+                    if self.user != id {
+                        self.changed = self.user.is_some() || self.changed;
+                        self.user = id;
+                        self.avatar = None;
+                    }
+                    self.avatar_requested = false;
+                    self.state = SessionState::Offline { who: cached.as_ref().map(Profile::display), kind };
+                    self.profile = cached;
+                    self.source = None;
+                    self.retry_at = retry_delay(self.retry_attempt).map(|d| Instant::now() + d);
+                    self.retry_attempt += 1;
+                }
+                Msg::AvatarFailed => {
+                    if self.avatar_failures < AVATAR_RETRIES {
+                        let wait = std::time::Duration::from_secs(5 << self.avatar_failures);
+                        self.avatar_retry_at = Some(Instant::now() + wait);
+                        self.avatar_failures += 1;
+                    }
                 }
                 Msg::CachedName(name) => {
                     if matches!(self.state, SessionState::Checking(_)) {
@@ -329,6 +402,15 @@ impl Account {
                     }
                 }
             }
+        }
+        let now = Instant::now();
+        if self.jobs == 0 && self.retry_at.is_some_and(|t| t <= now) {
+            self.retry_at = None;
+            self.check_session();
+        }
+        if self.avatar_retry_at.is_some_and(|t| t <= now) {
+            self.avatar_retry_at = None;
+            self.avatar_requested = false;
         }
         if self.signed_in() && !self.avatar_requested {
             self.load_avatar();
@@ -390,8 +472,37 @@ impl Account {
         self.check_session();
     }
 
+    /// How long until a scheduled retry, so the front end can wake for it.
+    pub fn retry_in(&self) -> Option<std::time::Duration> {
+        let next = [self.retry_at, self.avatar_retry_at].into_iter().flatten().min()?;
+        Some(next.saturating_duration_since(Instant::now()))
+    }
+
+    pub fn offline(&self) -> bool {
+        matches!(self.state, SessionState::Offline { .. })
+    }
+
+    /// "Try again": checks now, with a fresh set of automatic retries.
+    pub fn retry_now(&mut self) {
+        if self.busy() {
+            return;
+        }
+        self.retry_attempt = u32::from(self.offline());
+        self.retry_at = None;
+        self.check_session();
+    }
+
+    /// Coming back to the app is the likeliest moment the network is back.
+    pub fn focus_changed(&mut self, focused: bool) {
+        let regained = focused && !self.was_focused;
+        self.was_focused = focused;
+        if regained && self.offline() {
+            self.retry_now();
+        }
+    }
+
     fn check_session(&mut self) {
-        self.state = SessionState::Checking(None);
+        self.state = SessionState::Checking(self.profile.as_ref().map(Profile::display));
         let tx = self.tx.clone();
         self.connect("Checking the Roblox session", false, move |cfg| {
             let cached = Client::cached_profile().map(|c| c.profile.display());
@@ -413,33 +524,55 @@ impl Account {
         open: impl FnOnce(AccountConfig) -> Result<Client, SignedOut> + Send + 'static,
     ) {
         let cfg = self.config().clone();
+        let epoch = self.epoch.clone();
+        let started = epoch.load(Ordering::SeqCst);
         rustudio_core::assets::session_checking(true);
         self.spawn(label, move |client, tx| {
             // Downloads waiting on the check (LoadAsset at Play start) go on
             // as soon as it ends, without waiting for the next frame.
-            let mut r = open(cfg.clone());
-            if keep {
-                if let Err(e) = &r {
+            let r = open(cfg.clone());
+            let r = match r {
+                Err(e) if keep => {
                     let _ = tx.send(Msg::Failed(e.describe()));
-                    r = Client::open(cfg);
+                    // A session already open stays as it is: no second trip
+                    // to Roblox that a bad network could fail.
+                    let held = client.lock().unwrap().as_ref().map(|c| (c.session.profile.clone(), c.source));
+                    if let Some((profile, source)) = held {
+                        rustudio_core::assets::session_ready(Some(client.clone()));
+                        let _ = tx.send(Msg::SignedIn { profile, source });
+                        return Ok(());
+                    }
+                    Client::open(cfg)
                 }
+                r => r,
+            };
+            let mut slot = client.lock().unwrap();
+            if epoch.load(Ordering::SeqCst) != started {
+                rustudio_core::assets::session_ready(None);
+                return Ok(());
             }
             match r {
                 Ok(c) => {
                     let _ = c.remember_account();
                     let profile = c.session.profile.clone();
                     let source = c.source;
-                    *client.lock().unwrap() = Some(c);
+                    *slot = Some(c);
+                    drop(slot);
                     rustudio_core::assets::session_ready(Some(client.clone()));
-                    let _ = tx.send(Msg::SignedIn {
-                        profile,
-                        source,
-                    });
+                    let _ = tx.send(Msg::SignedIn { profile, source });
                 }
                 Err(e) => {
-                    *client.lock().unwrap() = None;
+                    *slot = None;
+                    drop(slot);
                     rustudio_core::assets::session_ready(None);
-                    let _ = tx.send(Msg::SignedOut(e.describe()));
+                    let _ = tx.send(match e {
+                        SignedOut::Unreachable { kind, why } => Msg::Offline {
+                            cached: Client::cached_profile().map(|c| c.profile),
+                            kind,
+                            why,
+                        },
+                        e => Msg::SignedOut(e.describe()),
+                    });
                 }
             }
             Ok(())
@@ -500,6 +633,7 @@ impl Account {
         self.config().accounts.retain(|a| a.id != id);
         let _ = self.config().save();
         self.heads.remove(&id);
+        let _ = std::fs::remove_file(head_path(id));
         std::thread::spawn(move || Client::forget_account(id));
     }
 
@@ -620,11 +754,15 @@ impl Account {
             self.config().accounts.retain(|a| a.id != id);
         }
         self.config().signed_out = true;
+        self.epoch.fetch_add(1, Ordering::SeqCst);
+        self.retry_at = None;
+        self.retry_attempt = 0;
         let cfg = self.config().clone();
         self.spawn("Signing out", move |client, tx| {
             client.lock().unwrap().take();
             rustudio_core::assets::session_ready(None);
             if let Some(id) = id {
+                let _ = std::fs::remove_file(head_path(id));
                 Client::forget_account(id);
             }
             Client::sign_out(cfg)?;
@@ -650,7 +788,12 @@ impl Account {
         self.heads_asked.extend(ids.iter().copied());
         let tx = self.tx.clone();
         std::thread::spawn(move || {
-            let Ok(list) = rustudio_account::headshots(&ids) else { return };
+            let mut list = rustudio_account::headshots(&ids).unwrap_or_default();
+            for (id, bytes) in &list {
+                save_head(*id, bytes);
+            }
+            let missing: Vec<u64> = ids.iter().copied().filter(|i| !list.iter().any(|(g, _)| g == i)).collect();
+            list.extend(missing.into_iter().filter_map(|i| Some((i, std::fs::read(head_path(i)).ok()?))));
             for (id, bytes) in list {
                 let Ok(img) = image::load_from_memory(&bytes) else { continue };
                 let img = img.thumbnail(96, 96).to_rgba8();
@@ -708,6 +851,20 @@ impl Account {
 
 }
 
+/// A public headshot kept beside the profile cache, for starts without a
+/// network.
+fn head_path(id: u64) -> std::path::PathBuf {
+    rustudio_account::session::cache_path().with_file_name(format!("head-{id}.png"))
+}
+
+fn save_head(id: u64, bytes: &[u8]) {
+    let path = head_path(id);
+    if let Some(d) = path.parent() {
+        let _ = std::fs::create_dir_all(d);
+    }
+    let _ = std::fs::write(path, bytes);
+}
+
 /// Copy the session under a short lock before doing network work. Downloader
 /// copies share cookie rotations with the signed-in session.
 pub fn client_snapshot(shared: &rustudio_core::assets::SharedClient) -> rustudio_account::Result<Client> {
@@ -718,4 +875,56 @@ pub fn client_snapshot(shared: &rustudio_core::assets::SharedClient) -> rustudio
         session: client.session.downloader(),
         source: client.source,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn offline(a: &Account, cached: Option<Profile>) {
+        a.tx.send(Msg::Offline { cached, kind: FailureKind::Network, why: "no network".into() }).unwrap();
+    }
+
+    fn someone() -> Profile {
+        Profile { id: 7, name: "someone".into(), display_name: "Some One".into() }
+    }
+
+    #[test]
+    fn a_network_failure_keeps_the_saved_profile_without_signing_in() {
+        let mut a = Account::new();
+        offline(&a, Some(someone()));
+        a.poll();
+        assert!(a.offline() && !a.signed_in());
+        assert_eq!(a.profile(), Some(&someone()));
+        assert_eq!(a.active_id(), Some(7));
+        assert_eq!(a.user_id(), None, "cached identity is not a verified one");
+        assert!(a.retry_in().is_some());
+    }
+
+    #[test]
+    fn automatic_retries_back_off_and_stop() {
+        let mut a = Account::new();
+        let mut last = std::time::Duration::ZERO;
+        for i in 0..RETRY_DELAYS.len() as u32 {
+            let d = retry_delay(i).unwrap();
+            assert!(d > last);
+            last = d;
+        }
+        for _ in 0..=RETRY_DELAYS.len() {
+            offline(&a, None);
+            a.poll();
+        }
+        assert_eq!(a.retry_in(), None);
+    }
+
+    #[test]
+    fn a_refused_session_clears_the_profile_and_stops_retrying() {
+        let mut a = Account::new();
+        offline(&a, Some(someone()));
+        a.poll();
+        a.tx.send(Msg::SignedOut("signed out (HTTP 401)".into())).unwrap();
+        a.poll();
+        assert!(a.profile().is_none() && a.active_id().is_none());
+        assert_eq!(a.retry_in(), None);
+    }
 }

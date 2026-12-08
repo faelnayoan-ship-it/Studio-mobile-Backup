@@ -2,7 +2,7 @@ name: Android APK Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, studio-mobile]
     tags: ["v*"]
     paths-ignore:
       - "CHANGELOG.md"
@@ -381,7 +381,7 @@ jobs:
               if not existing:
                   provider_el = ET.SubElement(app_el, "provider", {
                       a_name: provider_cls,
-                      f"{{{ANDROID_NS}}}authorities": "com.logosforgestudios.rustudio.documents",
+                      f"{{{ANDROID_NS}}}authorities": "com.faelnayoan.studiomobile.documents",
                       f"{{{ANDROID_NS}}}exported": "true",
                       f"{{{ANDROID_NS}}}grantUriPermissions": "true",
                       f"{{{ANDROID_NS}}}permission": "android.permission.MANAGE_DOCUMENTS",
@@ -488,7 +488,7 @@ jobs:
           with zipfile.ZipFile(merged_apk, "r") as zin:
               entries = [(info, zin.read(info.filename)) for info in zin.infolist()]
           for abi in abis:
-              dst = out_dir / f"rustudio-v{ver}-{abi}-unsigned.apk"
+              dst = out_dir / f"studio-mobile-v{ver}-{abi}-unsigned.apk"
               prefix = f"lib/{abi}/"
               with zipfile.ZipFile(dst, "w") as zout:
                   for info, data in entries:
@@ -509,8 +509,13 @@ jobs:
             openssl pkcs12 -export -in /tmp/signing.pem -inkey /tmp/signing.pem \
               -out /tmp/signing.p12 -name rustudio -passout pass:rustudio_ci
             KS_ARGS=(--ks /tmp/signing.p12 --ks-type PKCS12 --ks-pass pass:rustudio_ci --key-pass pass:rustudio_ci)
+          elif [[ "$GITHUB_REF" != refs/tags/* ]]; then
+            echo "::warning::ANDROID_SIGNING_PEM is not set: signing this TEST build with a throwaway key. A later build can't be installed over it."
+            keytool -genkeypair -keystore /tmp/ci-test.jks -storetype PKCS12 -storepass ci_test_only -keypass ci_test_only \
+              -alias test -keyalg RSA -keysize 3072 -validity 365 -dname "CN=STUDIO MOBILE test build"
+            KS_ARGS=(--ks /tmp/ci-test.jks --ks-type PKCS12 --ks-pass pass:ci_test_only --key-pass pass:ci_test_only)
           else
-            echo "::error::ANDROID_SIGNING_PEM secret is required to build release-signed APKs (debug/test signing is disabled)"
+            echo "::error::ANDROID_SIGNING_PEM secret is required for tagged releases"
             exit 1
           fi
 
@@ -537,18 +542,18 @@ jobs:
             ls -lh "$signed_apk"
           }
 
-          align_and_sign "$MERGED" "dist/out/rustudio-v${VER}-universal-release.apk"
+          align_and_sign "$MERGED" "dist/out/studio-mobile-v${VER}-universal-release.apk"
           for abi in arm64-v8a armeabi-v7a x86_64 x86; do
-            align_and_sign "dist/out/rustudio-v${VER}-${abi}-unsigned.apk" "dist/out/rustudio-v${VER}-${abi}-release.apk"
+            align_and_sign "dist/out/studio-mobile-v${VER}-${abi}-unsigned.apk" "dist/out/studio-mobile-v${VER}-${abi}-release.apk"
           done
 
           rm -f /tmp/signing.pem /tmp/signing.p12 /tmp/ci-test.jks
 
           # Verify all 5 APKs (universal + 4 per-ABI) are signed with the exact same key
-          UNI_CERT=$("$APKSIGNER" verify --print-certs "dist/out/rustudio-v${VER}-universal-release.apk" | grep "Signer #1 certificate SHA-256 digest:")
+          UNI_CERT=$("$APKSIGNER" verify --print-certs "dist/out/studio-mobile-v${VER}-universal-release.apk" | grep "Signer #1 certificate SHA-256 digest:")
           echo "Universal cert: $UNI_CERT"
           for abi in arm64-v8a armeabi-v7a x86_64 x86; do
-            ABI_CERT=$("$APKSIGNER" verify --print-certs "dist/out/rustudio-v${VER}-${abi}-release.apk" | grep "Signer #1 certificate SHA-256 digest:")
+            ABI_CERT=$("$APKSIGNER" verify --print-certs "dist/out/studio-mobile-v${VER}-${abi}-release.apk" | grep "Signer #1 certificate SHA-256 digest:")
             if [ "$ABI_CERT" != "$UNI_CERT" ]; then
               echo "::error::Signing key mismatch on ${abi} APK ($ABI_CERT != $UNI_CERT)"
               exit 1
@@ -556,7 +561,7 @@ jobs:
           done
           echo "VERIFIED: All 5 APKs share the identical release signing certificate"
 
-          (cd dist/out && sha256sum rustudio-v${VER}-*-release.apk > SHA256SUMS-android.txt && cat SHA256SUMS-android.txt)
+          (cd dist/out && sha256sum studio-mobile-v${VER}-*-release.apk > SHA256SUMS-android.txt && cat SHA256SUMS-android.txt)
           rm -rf "$ARM64" "$X64" "dist/dex"
 
       - name: Verify All 5 Signed APKs (universal + 4 per-ABI)
@@ -567,11 +572,11 @@ jobs:
           out_dir = pathlib.Path(sys.argv[1])
           ver = sys.argv[2]
           expected = {
-              f"rustudio-v{ver}-universal-release.apk": ("arm64-v8a", "armeabi-v7a", "x86_64", "x86"),
-              f"rustudio-v{ver}-arm64-v8a-release.apk": ("arm64-v8a",),
-              f"rustudio-v{ver}-armeabi-v7a-release.apk": ("armeabi-v7a",),
-              f"rustudio-v{ver}-x86_64-release.apk": ("x86_64",),
-              f"rustudio-v{ver}-x86-release.apk": ("x86",),
+              f"studio-mobile-v{ver}-universal-release.apk": ("arm64-v8a", "armeabi-v7a", "x86_64", "x86"),
+              f"studio-mobile-v{ver}-arm64-v8a-release.apk": ("arm64-v8a",),
+              f"studio-mobile-v{ver}-armeabi-v7a-release.apk": ("armeabi-v7a",),
+              f"studio-mobile-v{ver}-x86_64-release.apk": ("x86_64",),
+              f"studio-mobile-v{ver}-x86-release.apk": ("x86",),
           }
           for fname, req_abis in expected.items():
               apk = out_dir / fname
@@ -598,7 +603,7 @@ jobs:
                   print("VERIFIED APK:", fname, "libs:", sos)
           PY
           AAPT2="$ANDROID_HOME/build-tools/35.0.0/aapt2"
-          MANIFEST_DUMP=$("$AAPT2" dump xmltree "dist/out/rustudio-v${VER}-universal-release.apk" --file AndroidManifest.xml)
+          MANIFEST_DUMP=$("$AAPT2" dump xmltree "dist/out/studio-mobile-v${VER}-universal-release.apk" --file AndroidManifest.xml)
           for needle in \
             "com.discord.socialsdk.AuthenticationActivity" \
             "discord-1576945794349662238" \
@@ -606,7 +611,7 @@ jobs:
             "com.discord.socialsdk.rpc.IDiscordRpcService" \
             "com.discord" \
             "com.logosforgestudios.rustudio.RustudioDocumentsProvider" \
-            "com.logosforgestudios.rustudio.documents" \
+            "com.faelnayoan.studiomobile.documents" \
             "android.permission.MANAGE_DOCUMENTS" \
             "android.content.action.DOCUMENTS_PROVIDER" \
             "com.logosforgestudios.rustudio.DiscordPresenceService" \
@@ -621,8 +626,8 @@ jobs:
       - name: Upload Signed APK (arm64-v8a)
         uses: actions/upload-artifact@v4
         with:
-          name: rustudio-v${{ steps.pack.outputs.version }}-arm64-v8a-release
-          path: dist/out/rustudio-v${{ steps.pack.outputs.version }}-arm64-v8a-release.apk
+          name: studio-mobile-v${{ steps.pack.outputs.version }}-arm64-v8a-release
+          path: dist/out/studio-mobile-v${{ steps.pack.outputs.version }}-arm64-v8a-release.apk
           compression-level: 0
           if-no-files-found: error
           retention-days: 14
@@ -630,8 +635,8 @@ jobs:
       - name: Upload Signed APK (armeabi-v7a)
         uses: actions/upload-artifact@v4
         with:
-          name: rustudio-v${{ steps.pack.outputs.version }}-armeabi-v7a-release
-          path: dist/out/rustudio-v${{ steps.pack.outputs.version }}-armeabi-v7a-release.apk
+          name: studio-mobile-v${{ steps.pack.outputs.version }}-armeabi-v7a-release
+          path: dist/out/studio-mobile-v${{ steps.pack.outputs.version }}-armeabi-v7a-release.apk
           compression-level: 0
           if-no-files-found: error
           retention-days: 14
@@ -639,8 +644,8 @@ jobs:
       - name: Upload Signed APK (x86_64)
         uses: actions/upload-artifact@v4
         with:
-          name: rustudio-v${{ steps.pack.outputs.version }}-x86_64-release
-          path: dist/out/rustudio-v${{ steps.pack.outputs.version }}-x86_64-release.apk
+          name: studio-mobile-v${{ steps.pack.outputs.version }}-x86_64-release
+          path: dist/out/studio-mobile-v${{ steps.pack.outputs.version }}-x86_64-release.apk
           compression-level: 0
           if-no-files-found: error
           retention-days: 14
@@ -648,8 +653,8 @@ jobs:
       - name: Upload Signed APK (x86)
         uses: actions/upload-artifact@v4
         with:
-          name: rustudio-v${{ steps.pack.outputs.version }}-x86-release
-          path: dist/out/rustudio-v${{ steps.pack.outputs.version }}-x86-release.apk
+          name: studio-mobile-v${{ steps.pack.outputs.version }}-x86-release
+          path: dist/out/studio-mobile-v${{ steps.pack.outputs.version }}-x86-release.apk
           compression-level: 0
           if-no-files-found: error
           retention-days: 14
@@ -657,8 +662,8 @@ jobs:
       - name: Upload Signed APK (universal)
         uses: actions/upload-artifact@v4
         with:
-          name: rustudio-v${{ steps.pack.outputs.version }}-universal-release
-          path: dist/out/rustudio-v${{ steps.pack.outputs.version }}-universal-release.apk
+          name: studio-mobile-v${{ steps.pack.outputs.version }}-universal-release
+          path: dist/out/studio-mobile-v${{ steps.pack.outputs.version }}-universal-release.apk
           compression-level: 0
           if-no-files-found: error
           retention-days: 14
@@ -666,7 +671,7 @@ jobs:
       - name: Upload Android SHA256SUMS
         uses: actions/upload-artifact@v4
         with:
-          name: rustudio-v${{ steps.pack.outputs.version }}-android-sha256sums
+          name: studio-mobile-v${{ steps.pack.outputs.version }}-android-sha256sums
           path: dist/out/SHA256SUMS-android.txt
           if-no-files-found: error
           retention-days: 14
@@ -688,7 +693,7 @@ jobs:
       - name: Download Signed Release APKs and SHA256SUMS
         uses: actions/download-artifact@v4
         with:
-          pattern: rustudio-v${{ steps.ver.outputs.version }}-*
+          pattern: studio-mobile-v${{ steps.ver.outputs.version }}-*
           merge-multiple: true
           path: dist
       - name: Upload APKs and SHA256SUMS to GitHub Release
@@ -698,7 +703,7 @@ jobs:
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
           shopt -s nullglob
-          FILES=(dist/rustudio-v${{ steps.ver.outputs.version }}-*-release.apk dist/SHA256SUMS-android.txt)
+          FILES=(dist/studio-mobile-v${{ steps.ver.outputs.version }}-*-release.apk dist/SHA256SUMS-android.txt)
           test "${#FILES[@]}" -eq 6 || { echo "ERROR: expected 5 APKs + SHA256SUMS-android.txt, got ${#FILES[@]}"; ls -la dist; exit 1; }
           (cd dist && sha256sum -c SHA256SUMS-android.txt)
           if gh release view "$TAG" >/dev/null 2>&1; then

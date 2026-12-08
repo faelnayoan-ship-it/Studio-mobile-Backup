@@ -878,7 +878,7 @@ impl Editor {
                             Err(e) => self.error(format!("Could not read diagnostic log: {e}")),
                         }
                     } else {
-                        self.info("Logs are stored in Android/data/com.logosforgestudios.rustudio/cache/rustudio/logs");
+                        self.info("Logs are stored in Android/data/com.faelnayoan.studiomobile/cache/rustudio/logs");
                     }
                 }
                 #[cfg(not(target_os = "android"))]
@@ -1476,7 +1476,7 @@ impl Editor {
                     }
                     None => String::new(),
                 };
-                let r = ui.label(RichText::new(format!("{}{dirty}{cloud} - rustudio", self.game.doc.title)).color(crate::studio_ui::theme::current().text_dim));
+                let r = ui.label(RichText::new(format!("{}{dirty}{cloud} - STUDIO MOBILE", self.game.doc.title)).color(crate::studio_ui::theme::current().text_dim));
                 if let Some((u, s)) = self.cloud.status.as_ref().filter(|_| self.game.doc.cloud.is_some()) {
                     r.on_hover_text(self.describe_team_create_status(*u, s));
                 }
@@ -1618,7 +1618,8 @@ impl Editor {
             .resizable(false)
             .show(ctx, |ui| {
                 crate::icons::logo(ui, 32.0);
-                ui.label(RichText::new(format!("rustudio {}", env!("CARGO_PKG_VERSION"))).strong());
+                ui.label(RichText::new(format!("STUDIO MOBILE {}", env!("CARGO_PKG_VERSION"))).strong());
+                ui.label("Based on Rustudio (GPL-3.0-or-later)");
                 ui.label("A native editor for Roblox places. Not made by Roblox.");
                 ui.label("Icons: Tabler Icons (MIT). See CREDITS.md.");
             });
