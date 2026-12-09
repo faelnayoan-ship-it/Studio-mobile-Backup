@@ -1820,6 +1820,21 @@ impl Editor {
     }
 
     pub(crate) fn insert_model_file_into(&mut self, path: PathBuf, explicit_parent: Option<Ref>) {
+        // Checked before reading: the size says what the import will cost.
+        if let Ok(meta) = std::fs::metadata(&path) {
+            if meta.len() > Document::MAX_MODEL_BYTES {
+                self.show_import_error(
+                    "Model Import Failed",
+                    format!(
+                        "{} is {} MB; the import limit on this device is {} MB. Nothing was changed.",
+                        path.display(),
+                        meta.len() >> 20,
+                        Document::MAX_MODEL_BYTES >> 20
+                    ),
+                );
+                return;
+            }
+        }
         match std::fs::read(&path) {
             Ok(bytes) => {
                 let fmt = Self::detect_model_format(&path, &bytes);
@@ -1839,7 +1854,7 @@ impl Editor {
                         }
                     })
                     .unwrap_or_else(|| self.game.doc.default_parent());
-                match Document::decode(&bytes) {
+                match Document::decode_guarded(&bytes) {
                     Ok(dom) => {
                         let roots = dom.root().children().to_vec();
                         let refs = self.game.doc.paste_dom_groups(
@@ -5024,13 +5039,18 @@ impl TabViewer for Viewer<'_> {
             }
             Tab::Properties => {
                 let title = crate::properties::panel_title(self.ed);
+                // Only the panel's name: what follows is the selection's.
+                let title = match title.strip_prefix("Properties") {
+                    Some(rest) => format!("{}{rest}", crate::i18n::tr("Properties")),
+                    None => title.to_string(),
+                };
                 tab_title_with_icon(icon, &title, None)
             }
             Tab::Plugin(n) => {
                 let title = self.ed.plugin_widget_title(*n);
                 tab_title_with_icon(icon, &title, None)
             }
-            other => tab_title_with_icon(icon, other.title(), None),
+            other => tab_title_with_icon(icon, crate::i18n::tr(other.title()), None),
         }
     }
 

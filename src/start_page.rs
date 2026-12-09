@@ -886,7 +886,7 @@ impl Editor {
                     "Sign in".to_string()
                 };
                 if top_pill_button(ui, None, &label, true)
-                    .on_hover_text("Roblox account")
+                    .on_hover_text(crate::i18n::tr("Roblox account"))
                     .clicked()
                 {
                     todo.push(Do::Account);
@@ -898,6 +898,13 @@ impl Editor {
                 {
                     todo.push(Do::Settings);
                 }
+                ui.add_space(8.0);
+                if top_pill_button(ui, None, crate::i18n::language_name(), true)
+                    .on_hover_text("Bahasa / Language")
+                    .clicked()
+                {
+                    crate::i18n::next_language();
+                }
                 ui.add_space(10.0);
                 let search_w = (ui.available_width() - 12.0).clamp(115.0, 260.0);
                 rounded_icon_input(
@@ -905,7 +912,7 @@ impl Editor {
                     "start_search_input",
                     &mut self.start.search,
                     "search",
-                    "Search",
+                    crate::i18n::tr("Search"),
                     search_w,
                     32.0,
                     true,
@@ -940,16 +947,16 @@ impl Editor {
         ui.add_space(18.0);
         ui.horizontal(|ui| {
             ui.add_space(6.0);
-            ui.label(RichText::new("JUMP TO").size(10.5).strong().color(theme::current().text_dim));
+            ui.label(RichText::new(crate::i18n::tr("JUMP TO")).size(10.5).strong().color(theme::current().text_dim));
         });
         ui.add_space(6.0);
 
         let mut entries: Vec<(String, String, Option<&'static str>, bool)> = vec![
-            ("home".into(), "Home".into(), Some("home"), false),
-            ("recent".into(), "Recent".into(), Some("clock"), false),
-            ("files".into(), "Recent Files".into(), Some("file-code"), false),
-            ("mine".into(), "My Experiences".into(), Some("stack-2"), false),
-            ("shared".into(), "Shared with Me".into(), Some("users"), false),
+            ("home".into(), crate::i18n::tr("Home").into(), Some("home"), false),
+            ("recent".into(), crate::i18n::tr("Recent").into(), Some("clock"), false),
+            ("files".into(), crate::i18n::tr("Recent Files").into(), Some("file-code"), false),
+            ("mine".into(), crate::i18n::tr("My Experiences").into(), Some("stack-2"), false),
+            ("shared".into(), crate::i18n::tr("Shared with Me").into(), Some("users"), false),
         ];
         if let Some(Ok(groups)) = &self.start.groups {
             for g in groups {
@@ -982,7 +989,7 @@ impl Editor {
                         ui.add_space(10.0);
                         ui.horizontal(|ui| {
                             ui.add_space(6.0);
-                            ui.label(RichText::new("GROUPS").size(10.5).strong().color(theme::current().text_dim));
+                            ui.label(RichText::new(crate::i18n::tr("GROUPS")).size(10.5).strong().color(theme::current().text_dim));
                         });
                         ui.add_space(4.0);
                     }
@@ -1083,7 +1090,7 @@ impl Editor {
             )
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("Home").size(24.0).strong().color(theme::current().text));
+                    ui.label(RichText::new(crate::i18n::tr("Home")).size(24.0).strong().color(theme::current().text));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if top_pill_button(ui, Some("refresh"), "Refresh", !self.start.busy()).clicked() {
                             todo.push(Do::Refresh);
@@ -1092,7 +1099,7 @@ impl Editor {
                             ui.add_space(6.0);
                             ui.spinner();
                             if self.cloud.busy() {
-                                ui.label(RichText::new("Opening…").color(theme::current().text_muted));
+                                ui.label(RichText::new(crate::i18n::tr("Opening…")).color(theme::current().text_muted));
                             }
                         }
                     });
@@ -1126,7 +1133,7 @@ impl Editor {
     fn start_url_row(&mut self, ui: &mut egui::Ui, compact: bool, todo: &mut Vec<Do>) {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 10.0;
-            let prompt = if compact { "Place ID / URL:" } else { "Open by place ID or URL:" };
+            let prompt = if compact { "Place ID / URL:" } else { crate::i18n::tr("Open by place ID or URL:") };
             ui.label(RichText::new(prompt).size(13.5).color(theme::current().text));
             let input_w = (ui.available_width() - 88.0).clamp(130.0, 340.0);
             let r = rounded_icon_input(
@@ -1180,6 +1187,8 @@ impl Editor {
         }
         let p = ui.painter();
         let font = egui::FontId::proportional(16.0);
+        // A group's title is its own name: never translated.
+        let title = if group_id(key).is_some() { title } else { crate::i18n::tr(title) };
         let tr = p.text(Pos2::new(x, r.center().y), egui::Align2::LEFT_CENTER, title, font, theme::current().text);
         let mut line_start = tr.max.x + 14.0;
         if let Some(n) = count {
@@ -1237,7 +1246,7 @@ impl Editor {
         if !(searching && recent.is_empty()) && self.fold_header(ui, "recent", "Recent", Some(recent.len().to_string()), todo) {
             if recent.is_empty() {
                 ui.label(
-                    RichText::new("Places you open from Roblox show up here.").color(theme::current().text_muted),
+                    RichText::new(crate::i18n::tr("Places you open from Roblox show up here.")).color(theme::current().text_muted),
                 );
             } else {
                 let missing: Vec<u64> = recent
@@ -1271,20 +1280,20 @@ impl Editor {
                         todo.push(Do::Cloud(o.place_id, false));
                     }
                     r.context_menu(|ui| {
-                        if ui.button("Open").clicked() {
+                        if ui.button(crate::i18n::tr("Open")).clicked() {
                             todo.push(Do::Cloud(o.place_id, false));
                             ui.close();
                         }
-                        if ui.button("Open a local copy").clicked() {
+                        if ui.button(crate::i18n::tr("Open a local copy")).clicked() {
                             todo.push(Do::Cloud(o.place_id, true));
                             ui.close();
                         }
-                        if ui.button("Copy place ID").clicked() {
+                        if ui.button(crate::i18n::tr("Copy place ID")).clicked() {
                             todo.push(Do::Copy(o.place_id.to_string()));
                             ui.close();
                         }
                         ui.separator();
-                        if ui.button("Remove from Recent").clicked() {
+                        if ui.button(crate::i18n::tr("Remove from Recent")).clicked() {
                             todo.push(Do::Forget(o.place_id));
                             ui.close();
                         }
@@ -1303,8 +1312,8 @@ impl Editor {
 
         // My Experiences, Shared with Me, then each group.
         let mut lists: Vec<(String, String, ExperienceSource, String)> = vec![
-            ("mine".into(), "My Experiences".into(), ExperienceSource::Mine, "This account owns no experiences.".into()),
-            ("shared".into(), "Shared with Me".into(), ExperienceSource::Shared, "No experiences are shared with this account.".into()),
+            ("mine".into(), "My Experiences".into(), ExperienceSource::Mine, crate::i18n::tr("This account owns no experiences.").into()),
+            ("shared".into(), "Shared with Me".into(), ExperienceSource::Shared, crate::i18n::tr("No experiences are shared with this account.").into()),
         ];
         let groups = match self.start.groups.clone() {
             Some(Ok(g)) => g,
@@ -1322,7 +1331,7 @@ impl Editor {
             if matches!(l, Some(Err(_))) {
                 continue;
             }
-            lists.push((format!("group:{}", g.id), g.name.clone(), src, "This group has no experiences.".into()));
+            lists.push((format!("group:{}", g.id), g.name.clone(), src, crate::i18n::tr("This group has no experiences.").into()));
         }
         for (key, title, src, empty) in lists {
             let more = self.start.lists.get(&src).is_some_and(|p| p.more);
@@ -1376,11 +1385,11 @@ impl Editor {
 
         // Title; on the right, Reset once something was hidden or moved.
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Open a Template").size(16.5).strong().color(theme::current().text));
+            ui.label(RichText::new(crate::i18n::tr("Open a Template")).size(16.5).strong().color(theme::current().text));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if (hidden_n > 0 || !self.start.tpl.order.is_empty())
                     && ui
-                        .add(egui::Button::new(RichText::new("Reset").color(theme::current().text_muted)).frame(false))
+                        .add(egui::Button::new(RichText::new(crate::i18n::tr("Reset")).color(theme::current().text_muted)).frame(false))
                         .on_hover_text(format!("Bring back {} hidden template(s) and Roblox's order (your own templates stay)", hidden_n))
                         .clicked()
                 {
@@ -1434,7 +1443,7 @@ impl Editor {
         // while searching).
         let add = !searching && tab.is_none();
         if list.is_empty() && !add {
-            ui.label(RichText::new("No Templates to display.").color(theme::current().text_muted));
+            ui.label(RichText::new(crate::i18n::tr("No Templates to display.")).color(theme::current().text_muted));
             ui.add_space(14.0);
             return;
         }
@@ -1591,7 +1600,7 @@ impl Editor {
         };
         let resp = if dragging || carrying { resp } else { resp.on_hover_text(tip) };
         let menu = |ui: &mut egui::Ui, todo: &mut Vec<Do>, start: &mut StartPage| {
-            if ui.button("Open").clicked() {
+            if ui.button(crate::i18n::tr("Open")).clicked() {
                 match e {
                     Entry::Roblox(t) => todo.push(Do::Template(t.clone())),
                     Entry::Custom(c) => todo.push(Do::TemplateCustom(c.clone())),
@@ -1599,7 +1608,7 @@ impl Editor {
                 ui.close();
             }
             if let Entry::Custom(c) = e {
-                if ui.button("Rename").clicked() {
+                if ui.button(crate::i18n::tr("Rename")).clicked() {
                     start.tpl_rename = Some((key.clone(), c.name.clone()));
                     ui.close();
                 }
@@ -1617,13 +1626,13 @@ impl Editor {
                 }
             }
             if let Entry::Roblox(t) = e {
-                if ui.button("Copy place ID").clicked() {
+                if ui.button(crate::i18n::tr("Copy place ID")).clicked() {
                     todo.push(Do::Copy(t.place_id.to_string()));
                     ui.close();
                 }
             }
             ui.separator();
-            if ui.button("Hide").clicked() {
+            if ui.button(crate::i18n::tr("Hide")).clicked() {
                 todo.push(Do::TemplateHide(key.clone(), true));
                 ui.close();
             }
@@ -1728,7 +1737,7 @@ impl Editor {
                     ui.close();
                 }
                 ui.separator();
-                if ui.button("Remove from Recent").clicked() {
+                if ui.button(crate::i18n::tr("Remove from Recent")).clicked() {
                     todo.push(Do::ForgetFile(p.clone()));
                     ui.close();
                 }
@@ -1853,11 +1862,11 @@ impl Editor {
             }
             r.context_menu(|ui| {
                 if let Some(p) = e.root_place_id {
-                    if ui.button("Open").clicked() {
+                    if ui.button(crate::i18n::tr("Open")).clicked() {
                         todo.push(Do::Cloud(p, false));
                         ui.close();
                     }
-                    if ui.button("Open a local copy").clicked() {
+                    if ui.button(crate::i18n::tr("Open a local copy")).clicked() {
                         todo.push(Do::Cloud(p, true));
                         ui.close();
                     }
@@ -1901,6 +1910,7 @@ fn ago(now: u64, then: u64) -> String {
 /// Lays `n` cards out in rows that fill the width.
 /// Cards per row at the current width.
 fn top_pill_button(ui: &mut egui::Ui, icon: Option<&str>, label: &str, enabled: bool) -> egui::Response {
+    let label = crate::i18n::tr(label);
     let font = egui::FontId::proportional(13.0);
     let text_w = ui.painter().layout_no_wrap(label.to_string(), font.clone(), theme::current().text).size().x;
     let icon_w = if icon.is_some() { 20.0 } else { 0.0 };
@@ -1936,6 +1946,7 @@ fn sidebar_action_button(
     label: &str,
     primary: bool,
 ) -> egui::Response {
+    let label = crate::i18n::tr(label);
     let (r, resp) = ui.allocate_exact_size(Vec2::new(w, h), Sense::click());
     let hov = resp.hovered();
     let p = ui.painter();
@@ -1967,6 +1978,7 @@ fn sidebar_action_button(
 }
 
 fn accent_pill_button(ui: &mut egui::Ui, label: &str, enabled: bool, min_w: f32, h: f32) -> egui::Response {
+    let label = crate::i18n::tr(label);
     let font = egui::FontId::proportional(13.5);
     let text_w = ui.painter().layout_no_wrap(label.to_string(), font.clone(), theme::current().text_on_accent).size().x;
     let w = (text_w + 28.0).max(min_w);
@@ -1996,6 +2008,7 @@ fn accent_pill_button(ui: &mut egui::Ui, label: &str, enabled: bool, min_w: f32,
 }
 
 fn filter_pill(ui: &mut egui::Ui, label: &str, active: bool) -> egui::Response {
+    let label = crate::i18n::tr(label);
     let font = egui::FontId::proportional(13.0);
     let text_w = ui.painter().layout_no_wrap(label.to_string(), font.clone(), theme::current().text_on_accent).size().x;
     let (r, resp) = ui.allocate_exact_size(Vec2::new(text_w + 26.0, 30.0), Sense::click());
@@ -2074,6 +2087,7 @@ fn rounded_icon_input(
 }
 
 fn pill_button(ui: &mut egui::Ui, label: &str, enabled: bool) -> bool {
+    let label = crate::i18n::tr(label);
     let b = egui::Button::new(RichText::new(label).size(13.0).color(theme::current().text))
         .fill(theme::current().pill_bg)
         .stroke(Stroke::new(1.0, theme::current().border))

@@ -2074,6 +2074,18 @@ pub fn set_active_theme(id: &str) {
     }
 }
 
+/// Interface language code ("id" or "en"). Indonesian is the first-run
+/// language on Android.
+pub fn language() -> String {
+    saved("language")
+        .and_then(|v| v.as_str().map(str::to_string))
+        .unwrap_or_else(|| if cfg!(target_os = "android") { "id" } else { "en" }.to_string())
+}
+
+pub fn set_language(code: &str) {
+    set("language", Some(Value::String(code.to_string())));
+}
+
 /// Last app version whose post-update changelog the user has seen/dismissed.
 pub fn last_seen_version() -> Option<String> {
     saved("last_seen_version")

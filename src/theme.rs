@@ -15,33 +15,33 @@ use egui::{Color32, CornerRadius, Stroke};
 // ------------------------------------------------------------------ Backwards-compatible dark constants
 
 /// Deep canvas / dock backdrop (#0F1117).
-pub const BG: Color32 = Color32::from_rgb(15, 17, 23);
+pub const BG: Color32 = Color32::from_rgb(12, 15, 28);
 /// Panel body surface (#181C26).
-pub const PANEL: Color32 = Color32::from_rgb(24, 28, 38);
+pub const PANEL: Color32 = Color32::from_rgb(23, 27, 49);
 /// Elevated inputs, dropdowns, and pills (#1F2432).
-pub const PANEL_ALT: Color32 = Color32::from_rgb(31, 36, 50);
+pub const PANEL_ALT: Color32 = Color32::from_rgb(32, 37, 64);
 /// Chrome, ribbon, and panel header surface (#161A23).
-pub const PANEL_DARK: Color32 = Color32::from_rgb(22, 26, 35);
+pub const PANEL_DARK: Color32 = Color32::from_rgb(18, 22, 42);
 /// Top menu bar and status bar surface (#12151E).
-pub const MENU_BAR: Color32 = Color32::from_rgb(18, 21, 30);
+pub const MENU_BAR: Color32 = Color32::from_rgb(16, 19, 36);
 /// Selected ribbon tab / toggled tool pill (#2C3345).
-pub const ACTIVE_TAB: Color32 = Color32::from_rgb(44, 51, 69);
+pub const ACTIVE_TAB: Color32 = Color32::from_rgb(47, 49, 92);
 /// Crisp subtle 1px borders and dividers (#2A303E).
-pub const DIVIDER: Color32 = Color32::from_rgb(42, 48, 62);
+pub const DIVIDER: Color32 = Color32::from_rgb(45, 51, 85);
 /// Primary readable text (#E9ECF5).
 pub const TEXT: Color32 = Color32::from_rgb(233, 236, 245);
 /// Muted secondary text (#8E96A8).
 pub const TEXT_DIM: Color32 = Color32::from_rgb(142, 150, 168);
 /// Vibrant Studio accent blue (#1D63FF).
-pub const ACCENT: Color32 = Color32::from_rgb(29, 99, 255);
+pub const ACCENT: Color32 = Color32::from_rgb(91, 95, 239);
 /// Accent hover blue (#2563EB).
-pub const ACCENT_HOVER: Color32 = Color32::from_rgb(37, 99, 235);
+pub const ACCENT_HOVER: Color32 = Color32::from_rgb(110, 114, 245);
 /// Selection highlight blue (#2563EB).
 pub const SELECT: Color32 = Color32::from_rgb(37, 99, 235);
 /// Selection background fill (#1D3566).
-pub const SELECT_BG: Color32 = Color32::from_rgb(29, 53, 102);
+pub const SELECT_BG: Color32 = Color32::from_rgb(52, 49, 120);
 /// Clean slate hover fill (#272E3E).
-pub const HOVER_BG: Color32 = Color32::from_rgb(39, 46, 62);
+pub const HOVER_BG: Color32 = Color32::from_rgb(42, 47, 82);
 /// 3D hover outline (Studio's "Hover Over Color").
 pub const HOVER_3D: Color32 = Color32::from_rgb(179, 230, 255);
 pub const WARN: Color32 = Color32::from_rgb(245, 194, 84);
@@ -167,24 +167,24 @@ pub fn dark_palette() -> ThemePalette {
         is_light: false,
 
         // Core Surfaces
-        canvas: rgb(0x0F, 0x11, 0x17),
-        bar: rgb(0x12, 0x15, 0x1E),
-        chrome: rgb(0x14, 0x17, 0x20),
-        panel: rgb(0x18, 0x1C, 0x26),
-        panel_alt: rgb(0x1F, 0x24, 0x32),
-        card: rgb(0x19, 0x1C, 0x24),
-        card_hover: rgb(0x22, 0x28, 0x36),
-        input_bg: rgb(0x1F, 0x24, 0x32),
-        pill_bg: rgb(0x1F, 0x24, 0x32),
-        pill_hover: rgb(0x2A, 0x31, 0x44),
-        popup_bg: rgb(0x16, 0x1A, 0x24),
+        canvas: rgb(0x0C, 0x0F, 0x1C),
+        bar: rgb(0x10, 0x13, 0x24),
+        chrome: rgb(0x12, 0x16, 0x2A),
+        panel: rgb(0x17, 0x1B, 0x31),
+        panel_alt: rgb(0x20, 0x25, 0x40),
+        card: rgb(0x19, 0x1D, 0x34),
+        card_hover: rgb(0x23, 0x28, 0x47),
+        input_bg: rgb(0x20, 0x25, 0x40),
+        pill_bg: rgb(0x20, 0x25, 0x40),
+        pill_hover: rgb(0x2E, 0x34, 0x59),
+        popup_bg: rgb(0x15, 0x19, 0x2E),
         overlay_scrim: rgba(0x07, 0x09, 0x0E, 0xB4),
 
         // Borders & Dividers
-        border: rgb(0x2A, 0x30, 0x3E),
-        border_subtle: rgb(0x21, 0x26, 0x34),
-        border_strong: rgb(0x3D, 0x46, 0x5C),
-        divider: rgb(0x2A, 0x30, 0x3E),
+        border: rgb(0x2D, 0x33, 0x55),
+        border_subtle: rgb(0x23, 0x28, 0x44),
+        border_strong: rgb(0x45, 0x4D, 0x7A),
+        divider: rgb(0x2D, 0x33, 0x55),
 
         // Text
         text: rgb(0xE9, 0xEC, 0xF5),
@@ -193,59 +193,59 @@ pub fn dark_palette() -> ThemePalette {
         text_on_accent: rgb(0xFF, 0xFF, 0xFF),
 
         // Accents & Semantic
-        accent: rgb(0x1D, 0x63, 0xFF),
-        accent_hover: rgb(0x33, 0x74, 0xFF),
-        accent_soft: rgba(0x1D, 0x63, 0xFF, 0x33),
-        accent_secondary: rgb(0x60, 0xA5, 0xFA),
+        accent: rgb(0x5B, 0x5F, 0xEF),
+        accent_hover: rgb(0x6E, 0x72, 0xF5),
+        accent_soft: rgba(0x5B, 0x5F, 0xEF, 0x33),
+        accent_secondary: rgb(0x5E, 0xEA, 0xD4),
         success: rgb(0x34, 0xD3, 0x99),
         warning: rgb(0xF5, 0xC2, 0x54),
         danger: rgb(0xEF, 0x53, 0x50),
         info: rgb(0x38, 0xBD, 0xF8),
 
         // Selection & Tabs
-        selection: rgb(0x1D, 0x35, 0x66),
+        selection: rgb(0x34, 0x31, 0x78),
         selection_text: rgb(0xFF, 0xFF, 0xFF),
-        tab_active: rgb(0x2C, 0x33, 0x45),
-        tab_inactive: rgb(0x14, 0x17, 0x20),
-        tab_hover: rgb(0x27, 0x2E, 0x3E),
-        hover: rgb(0x27, 0x2E, 0x3E),
+        tab_active: rgb(0x2F, 0x31, 0x5C),
+        tab_inactive: rgb(0x12, 0x16, 0x2A),
+        tab_hover: rgb(0x2A, 0x2F, 0x52),
+        hover: rgb(0x2A, 0x2F, 0x52),
 
         // Scrollbars & Controls
-        scrollbar_bg: rgb(0x12, 0x15, 0x1E),
-        scrollbar_thumb: rgb(0x38, 0x41, 0x55),
-        checkbox_bg: rgb(0x1F, 0x24, 0x32),
-        slider_track: rgb(0x27, 0x2E, 0x3E),
-        slider_fill: rgb(0x1D, 0x63, 0xFF),
+        scrollbar_bg: rgb(0x10, 0x13, 0x24),
+        scrollbar_thumb: rgb(0x42, 0x48, 0x72),
+        checkbox_bg: rgb(0x20, 0x25, 0x40),
+        slider_track: rgb(0x2A, 0x2F, 0x52),
+        slider_fill: rgb(0x5B, 0x5F, 0xEF),
 
         // Specialized Panels
-        start_sidebar: rgb(0x14, 0x17, 0x20),
-        start_canvas: rgb(0x0F, 0x11, 0x17),
-        start_card: rgb(0x19, 0x1C, 0x24),
-        start_card_hover: rgb(0x22, 0x28, 0x36),
+        start_sidebar: rgb(0x12, 0x16, 0x2A),
+        start_canvas: rgb(0x0C, 0x0F, 0x1C),
+        start_card: rgb(0x19, 0x1D, 0x34),
+        start_card_hover: rgb(0x23, 0x28, 0x47),
 
-        explorer_row_alt: rgb(0x1B, 0x20, 0x2C),
-        explorer_selected: rgb(0x1D, 0x35, 0x66),
+        explorer_row_alt: rgb(0x1B, 0x20, 0x38),
+        explorer_selected: rgb(0x34, 0x31, 0x78),
 
-        output_info: rgb(0x60, 0xA5, 0xFA),
+        output_info: rgb(0x5E, 0xEA, 0xD4),
         output_warn: rgb(0xF5, 0xC2, 0x54),
         output_error: rgb(0xEF, 0x53, 0x50),
         output_print: rgb(0xE9, 0xEC, 0xF5),
 
-        anim_bg: rgb(0x12, 0x15, 0x1E),
-        anim_header: rgb(0x16, 0x1A, 0x24),
-        anim_track_even: rgb(0x18, 0x1C, 0x26),
-        anim_track_odd: rgb(0x15, 0x19, 0x22),
+        anim_bg: rgb(0x10, 0x13, 0x24),
+        anim_header: rgb(0x15, 0x19, 0x2E),
+        anim_track_even: rgb(0x17, 0x1B, 0x31),
+        anim_track_odd: rgb(0x14, 0x18, 0x2C),
         anim_playhead: rgb(0x3B, 0x82, 0xF6),
         anim_keyframe: rgb(0x93, 0xC5, 0xFD),
         anim_keyframe_selected: rgb(0xF5, 0xC2, 0x54),
-        anim_accent: rgb(0x1D, 0x63, 0xFF),
+        anim_accent: rgb(0x5B, 0x5F, 0xEF),
         anim_event: rgb(0xA7, 0x8B, 0xFA),
 
-        script_bg: rgb(0x12, 0x15, 0x1D),
-        script_gutter: rgb(0x16, 0x1A, 0x24),
+        script_bg: rgb(0x0F, 0x12, 0x22),
+        script_gutter: rgb(0x15, 0x19, 0x2E),
         script_line_highlight: rgba(0x2A, 0x34, 0x4D, 0x80),
 
-        status_bar: rgb(0x12, 0x15, 0x1E),
+        status_bar: rgb(0x10, 0x13, 0x24),
         status_playing: rgb(0x16, 0x65, 0x34),
 
         joystick_bg: rgb(0x12, 0x16, 0x1E),
@@ -731,8 +731,8 @@ pub fn visuals_for(p: &ThemePalette) -> egui::Visuals {
     v.panel_fill = p.panel;
     v.window_fill = p.popup_bg;
     v.window_stroke = Stroke::new(1.0, p.border);
-    v.window_corner_radius = CornerRadius::same(8);
-    v.menu_corner_radius = CornerRadius::same(6);
+    v.window_corner_radius = CornerRadius::same(14);
+    v.menu_corner_radius = CornerRadius::same(10);
     let shadow_color = p
         .overlay_scrim
         .gamma_multiply(if p.is_light { 0.45 } else { 0.72 });
@@ -784,7 +784,7 @@ pub fn visuals_for(p: &ThemePalette) -> egui::Visuals {
         &mut v.widgets.active,
         &mut v.widgets.open,
     ] {
-        w.corner_radius = CornerRadius::same(5);
+        w.corner_radius = CornerRadius::same(9);
     }
     v
 }
@@ -824,14 +824,14 @@ pub fn dock_style(ctx: &egui::Context) -> egui_dock::Style {
 pub fn dock_style_for_style(style: &egui::Style) -> egui_dock::Style {
     let p = current();
     let mut s = egui_dock::Style::from_egui(style);
-    s.dock_area_padding = Some(egui::Margin::same(4));
+    s.dock_area_padding = Some(egui::Margin::same(5));
     s.main_surface_border_stroke = Stroke::NONE;
     s.tab_bar.bg_fill = p.chrome;
     s.tab_bar.hline_color = p.divider;
     s.tab_bar.height = if cfg!(target_os = "android") { 28.0 } else { 26.0 };
     s.tab_bar.corner_radius = CornerRadius {
-        nw: 8,
-        ne: 8,
+        nw: 12,
+        ne: 12,
         sw: 0,
         se: 0,
     };
@@ -839,10 +839,10 @@ pub fn dock_style_for_style(style: &egui::Style) -> egui_dock::Style {
     s.tab_bar.fill_tab_bar = true;
     s.tab.active.bg_fill = p.tab_active;
     s.tab.active.text_color = p.text;
-    s.tab.active.outline_color = p.border;
+    s.tab.active.outline_color = p.accent.gamma_multiply(0.6);
     s.tab.active.corner_radius = CornerRadius {
-        nw: 6,
-        ne: 6,
+        nw: 10,
+        ne: 10,
         sw: 0,
         se: 0,
     };
@@ -850,8 +850,8 @@ pub fn dock_style_for_style(style: &egui::Style) -> egui_dock::Style {
     s.tab.focused.text_color = p.text;
     s.tab.focused.outline_color = p.accent;
     s.tab.focused.corner_radius = CornerRadius {
-        nw: 6,
-        ne: 6,
+        nw: 10,
+        ne: 10,
         sw: 0,
         se: 0,
     };
@@ -865,8 +865,8 @@ pub fn dock_style_for_style(style: &egui::Style) -> egui_dock::Style {
     s.tab.tab_body.corner_radius = CornerRadius {
         nw: 0,
         ne: 0,
-        sw: 8,
-        se: 8,
+        sw: 12,
+        se: 12,
     };
     s.tab.tab_body.inner_margin = egui::Margin::same(4);
     s.separator.width = if cfg!(target_os = "android") { 6.0 } else { 4.0 };

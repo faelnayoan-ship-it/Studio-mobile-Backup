@@ -1575,6 +1575,61 @@ impl Document {
         }
     }
 
+    /// Largest model file an insert will read. Estimates, not Studio's own
+    /// limits: the whole file and the decoded tree are in memory at once.
+    pub const MAX_MODEL_BYTES: u64 = if cfg!(target_os = "android") { 96 << 20 } else { 512 << 20 };
+    const MAX_MODEL_INSTANCES: i64 = 2_000_000;
+    const MAX_MODEL_CLASSES: i64 = 100_000;
+
+    /// Cheap checks before a model is decoded. The binary header states how
+    /// many instances and classes follow; a damaged or hostile file can claim
+    /// numbers that make the decoder reserve more memory than the phone has,
+    /// and a failed allocation aborts the process (SIGABRT), which no
+    /// `catch_unwind` can stop.
+    pub fn validate_model_bytes(bytes: &[u8]) -> Result<(), String> {
+        if bytes.len() as u64 > Self::MAX_MODEL_BYTES {
+            return Err(format!(
+                "file is too large to import ({} MB, limit {} MB)",
+                bytes.len() >> 20,
+                Self::MAX_MODEL_BYTES >> 20
+            ));
+        }
+        let trimmed = strip_bom_and_leading_ws(bytes);
+        if !trimmed.starts_with(b"<roblox!") {
+            return Ok(());
+        }
+        const MAGIC: &[u8; 16] = b"<roblox!\x89\xff\r\n\x1a\n\x00\x00";
+        if trimmed.len() < 32 || &trimmed[..14] != &MAGIC[..14] {
+            return Err("not a valid Roblox binary file (damaged or cut-off header)".into());
+        }
+        let classes = i32::from_le_bytes(trimmed[16..20].try_into().unwrap()) as i64;
+        let instances = i32::from_le_bytes(trimmed[20..24].try_into().unwrap()) as i64;
+        if !(0..=Self::MAX_MODEL_CLASSES).contains(&classes) || !(0..=Self::MAX_MODEL_INSTANCES).contains(&instances) {
+            return Err(format!(
+                "file header is not plausible ({classes} classes, {instances} instances): the file is damaged"
+            ));
+        }
+        Ok(())
+    }
+
+    /// [`Document::decode`] for files from outside: validated first, and a
+    /// panic inside a parser becomes an error instead of ending the app.
+    pub fn decode_guarded(bytes: &[u8]) -> Result<WeakDom, String> {
+        Self::validate_model_bytes(bytes)?;
+        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| Self::decode(bytes))) {
+            Ok(r) => r,
+            Err(p) => {
+                let why = p
+                    .downcast_ref::<&str>()
+                    .map(|s| s.to_string())
+                    .or_else(|| p.downcast_ref::<String>().cloned())
+                    .unwrap_or_else(|| "unknown".into());
+                log::error!("model decoder panicked on a {} byte file: {why}", bytes.len());
+                Err(format!("the file could not be read safely ({why})"))
+            }
+        }
+    }
+
     pub fn decode(bytes: &[u8]) -> Result<WeakDom, String> {
         let trimmed = strip_bom_and_leading_ws(bytes);
         let xml = !trimmed.starts_with(b"<roblox!")
@@ -7575,4 +7630,44 @@ fn parse_xml_char_ref(bytes: &[u8], start: usize) -> Option<(usize, bool)> {
         pos += 1;
     }
     None
+}
+
+#[cfg(test)]
+mod import_guard_tests {
+    use super::*;
+
+    fn header(classes: i32, instances: i32) -> Vec<u8> {
+        let mut b = b"<roblox!\x89\xff\r\n\x1a\n\x00\x00".to_vec();
+        b.extend_from_slice(&classes.to_le_bytes());
+        b.extend_from_slice(&instances.to_le_bytes());
+        b.extend_from_slice(&[0u8; 8]);
+        b
+    }
+
+    #[test]
+    fn absurd_header_counts_are_refused_before_decoding() {
+        assert!(Document::validate_model_bytes(&header(1, 10)).is_ok());
+        assert!(Document::validate_model_bytes(&header(1, i32::MAX)).is_err());
+        assert!(Document::validate_model_bytes(&header(-1, 5)).is_err());
+        assert!(Document::validate_model_bytes(&header(i32::MAX, 5)).is_err());
+        assert!(Document::decode_guarded(&header(1, i32::MAX)).is_err());
+    }
+
+    #[test]
+    fn damaged_files_give_errors_not_crashes() {
+        assert!(Document::decode_guarded(b"<roblox!").is_err());
+        // A header with no chunks may decode to an empty model; it must not crash.
+        let _ = Document::decode_guarded(&header(1, 10));
+        assert!(Document::decode_guarded(b"<roblox version=\"4\"><Item class=").is_err());
+        assert!(Document::decode_guarded(&[]).is_err());
+        let mut junk = header(2, 3);
+        junk.extend((0..4096u32).map(|i| (i * 31 % 251) as u8));
+        assert!(Document::decode_guarded(&junk).is_err());
+    }
+
+    #[test]
+    fn a_valid_empty_model_still_decodes() {
+        let ok = Document::decode_guarded(br#"<roblox version="4"></roblox>"#);
+        assert!(ok.is_ok(), "{ok:?}");
+    }
 }

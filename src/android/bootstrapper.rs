@@ -120,43 +120,38 @@ impl Bootstrapper {
                 let avail = ui.available_rect_before_wrap();
                 let card_w = (avail.width() - 32.0).clamp(280.0, 460.0);
                 let card_h: f32 = match &self.phase {
-                    Phase::UpdatePrompt | Phase::UpdateFailed | Phase::AssetsOffline(_) => 290.0f32,
-                    _ => 232.0f32,
+                    Phase::UpdatePrompt | Phase::UpdateFailed | Phase::AssetsOffline(_) => 320.0f32,
+                    _ => 262.0f32,
                 };
                 let card_h = card_h.min((avail.height() - 24.0).max(190.0));
                 let card_rect = Rect::from_center_size(avail.center(), Vec2::new(card_w, card_h));
 
                 let painter = ui.painter();
-                // Sharp, professional Roblox Studio-style window frame (no bubbly rounded corners).
-                painter.rect_filled(card_rect, CornerRadius::same(2), pal.card);
-                painter.rect_stroke(
-                    card_rect,
-                    CornerRadius::same(2),
-                    Stroke::new(1.0, pal.border),
-                    egui::StrokeKind::Inside,
-                );
-
-                // Crisp 2px top Studio blue accent bar.
-                let strip = Rect::from_min_size(
-                    card_rect.min,
-                    Vec2::new(card_rect.width(), 2.0),
-                );
-                painter.rect_filled(strip, CornerRadius::ZERO, pal.accent);
+                // Soft glows in the logo's colours behind a rounded card.
+                for (at, color) in [(avail.left_top(), pal.accent), (avail.right_bottom(), pal.accent_secondary)] {
+                    for step in 1..=6 {
+                        painter.circle_filled(at, avail.width() * 0.07 * step as f32, color.gamma_multiply(0.025));
+                    }
+                }
+                painter.rect_filled(card_rect, CornerRadius::same(20), pal.card);
+                painter.rect_stroke(card_rect, CornerRadius::same(20), Stroke::new(1.0, pal.border), egui::StrokeKind::Inside);
+                let strip = Rect::from_center_size(Pos2::new(card_rect.center().x, card_rect.top() + 3.0), Vec2::new(72.0, 4.0));
+                painter.rect_filled(strip, CornerRadius::same(2), pal.accent_secondary);
 
                 let inner = card_rect.shrink2(Vec2::new(24.0, 22.0));
                 ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                     ui.vertical_centered(|ui| {
                         // Authentic Rustudio app logo (with rare 1.5% splash Easter egg).
                         if self.use_rare_logo {
-                            crate::icons::rare_splash_logo(ui, 48.0);
+                            crate::icons::rare_splash_logo(ui, 76.0);
                         } else {
-                            crate::icons::logo(ui, 48.0);
+                            crate::icons::logo(ui, 76.0);
                         }
 
                         ui.add_space(8.0);
                         ui.label(
                             RichText::new("STUDIO MOBILE")
-                                .font(FontId::proportional(21.0))
+                                .font(FontId::proportional(24.0))
                                 .strong()
                                 .color(pal.text),
                         );
@@ -171,9 +166,9 @@ impl Bootstrapper {
                             Phase::CheckingUpdates => {
                                 draw_progress_bar(ui, None, self.started_at.elapsed().as_secs_f32());
                                 ui.add_space(10.0);
-                                ui.label(RichText::new("Checking for updates…").size(13.0).color(pal.text));
+                                ui.label(RichText::new(crate::i18n::tr("Checking for updates…")).size(13.0).color(pal.text));
                                 ui.label(
-                                    RichText::new("Verifying latest release & offline cache")
+                                    RichText::new(crate::i18n::tr("Verifying latest release & offline cache"))
                                         .size(11.5)
                                         .color(pal.text_muted),
                                 );
@@ -188,19 +183,19 @@ impl Bootstrapper {
                                 );
                                 ui.add_space(4.0);
                                 ui.label(
-                                    RichText::new("Install the latest STUDIO MOBILE release now before opening.")
+                                    RichText::new(crate::i18n::tr("Install the latest STUDIO MOBILE release now before opening."))
                                         .size(12.0)
                                         .color(pal.text_muted),
                                 );
                                 ui.add_space(16.0);
                                 ui.horizontal(|ui| {
                                     let btn_w = ((ui.available_width() - 10.0) * 0.5).max(110.0);
-                                    if primary_button(ui, "Update Now", btn_w).clicked() {
+                                    if primary_button(ui, crate::i18n::tr("Update Now"), btn_w).clicked() {
                                         updater.start_install();
                                         self.enter(Phase::DownloadingUpdate);
                                     }
                                     ui.add_space(10.0);
-                                    if secondary_button(ui, "Skip for Now", btn_w).clicked() {
+                                    if secondary_button(ui, crate::i18n::tr("Skip for Now"), btn_w).clicked() {
                                         updater.skip_update();
                                         self.advance_to_assets();
                                     }
@@ -224,24 +219,24 @@ impl Bootstrapper {
                                 draw_progress_bar(ui, Some(1.0), 0.0);
                                 ui.add_space(10.0);
                                 ui.label(
-                                    RichText::new("Update ready to install")
+                                    RichText::new(crate::i18n::tr("Update ready to install"))
                                         .size(13.5)
                                         .strong()
                                         .color(pal.text),
                                 );
                                 ui.label(
-                                    RichText::new("Confirm the Android installer prompt to finish updating.")
+                                    RichText::new(crate::i18n::tr("Confirm the Android installer prompt to finish updating."))
                                         .size(11.5)
                                         .color(pal.text_muted),
                                 );
                                 ui.add_space(12.0);
                                 ui.horizontal(|ui| {
                                     let btn_w = ((ui.available_width() - 10.0) * 0.5).max(110.0);
-                                    if primary_button(ui, "Open Installer", btn_w).clicked() {
+                                    if primary_button(ui, crate::i18n::tr("Open Installer"), btn_w).clicked() {
                                         updater.retry_install_prompt();
                                     }
                                     ui.add_space(10.0);
-                                    if secondary_button(ui, "Continue", btn_w).clicked() {
+                                    if secondary_button(ui, crate::i18n::tr("Continue"), btn_w).clicked() {
                                         self.advance_to_assets();
                                     }
                                 });
@@ -249,7 +244,7 @@ impl Bootstrapper {
                             Phase::UpdateFailed => {
                                 let err = snap.error.as_deref().unwrap_or("Update download failed.");
                                 ui.label(
-                                    RichText::new("Could not install update")
+                                    RichText::new(crate::i18n::tr("Could not install update"))
                                         .size(13.5)
                                         .strong()
                                         .color(pal.danger),
@@ -259,12 +254,12 @@ impl Bootstrapper {
                                 ui.add_space(14.0);
                                 ui.horizontal(|ui| {
                                     let btn_w = ((ui.available_width() - 10.0) * 0.5).max(110.0);
-                                    if primary_button(ui, "Retry", btn_w).clicked() {
+                                    if primary_button(ui, crate::i18n::tr("Retry"), btn_w).clicked() {
                                         updater.start_install();
                                         self.enter(Phase::DownloadingUpdate);
                                     }
                                     ui.add_space(10.0);
-                                    if secondary_button(ui, "Continue", btn_w).clicked() {
+                                    if secondary_button(ui, crate::i18n::tr("Continue"), btn_w).clicked() {
                                         self.advance_to_assets();
                                     }
                                 });
@@ -273,12 +268,12 @@ impl Bootstrapper {
                                 draw_progress_bar(ui, None, self.started_at.elapsed().as_secs_f32());
                                 ui.add_space(10.0);
                                 ui.label(
-                                    RichText::new("Checking Roblox Studio assets…")
+                                    RichText::new(crate::i18n::tr("Checking Roblox Studio assets…"))
                                         .size(13.0)
                                         .color(pal.text),
                                 );
                                 ui.label(
-                                    RichText::new("Preparing offline-ready Studio packages")
+                                    RichText::new(crate::i18n::tr("Preparing offline-ready Studio packages"))
                                         .size(11.5)
                                         .color(pal.text_muted),
                                 );
@@ -458,12 +453,12 @@ fn draw_progress_bar(ui: &mut egui::Ui, fraction: Option<f32>, time_secs: f32) {
     let w = ui.available_width().max(180.0);
     let (rect, _) = ui.allocate_exact_size(Vec2::new(w, 8.0), egui::Sense::hover());
     let painter = ui.painter();
-    painter.rect_filled(rect, CornerRadius::same(1), pal.slider_track);
+    painter.rect_filled(rect, CornerRadius::same(4), pal.slider_track);
     match fraction {
         Some(f) => {
             let fill_w = (rect.width() * f.clamp(0.0, 1.0)).max(6.0);
             let fill = Rect::from_min_size(rect.min, Vec2::new(fill_w, rect.height()));
-            painter.rect_filled(fill, CornerRadius::same(1), pal.accent);
+            painter.rect_filled(fill, CornerRadius::same(4), pal.accent);
         }
         None => {
             let bar_w = rect.width() * 0.32;
@@ -474,7 +469,7 @@ fn draw_progress_bar(ui: &mut egui::Ui, fraction: Option<f32>, time_secs: f32) {
                 Pos2::new(rect.left() + travel * eased, rect.top()),
                 Vec2::new(bar_w, rect.height()),
             );
-            painter.rect_filled(fill, CornerRadius::same(1), pal.accent);
+            painter.rect_filled(fill, CornerRadius::same(4), pal.accent);
         }
     }
 }
@@ -483,13 +478,13 @@ fn primary_button(ui: &mut egui::Ui, label: &str, width: f32) -> egui::Response 
     let pal = crate::studio_ui::theme::current();
     let btn = egui::Button::new(RichText::new(label).size(13.0).strong().color(pal.text_on_accent))
         .fill(pal.accent)
-        .corner_radius(CornerRadius::same(2))
-        .min_size(Vec2::new(width, 34.0));
+        .corner_radius(CornerRadius::same(11))
+        .min_size(Vec2::new(width, 40.0));
     let resp = ui.add(btn);
     if resp.hovered() {
         ui.painter().rect_filled(
             resp.rect,
-            CornerRadius::same(2),
+            CornerRadius::same(11),
             Color32::from_rgba_unmultiplied(pal.accent_hover.r(), pal.accent_hover.g(), pal.accent_hover.b(), 30),
         );
     }
@@ -501,8 +496,8 @@ fn secondary_button(ui: &mut egui::Ui, label: &str, width: f32) -> egui::Respons
     let btn = egui::Button::new(RichText::new(label).size(13.0).color(pal.text))
         .fill(pal.pill_bg)
         .stroke(Stroke::new(1.0, pal.border))
-        .corner_radius(CornerRadius::same(2))
-        .min_size(Vec2::new(width, 34.0));
+        .corner_radius(CornerRadius::same(11))
+        .min_size(Vec2::new(width, 40.0));
     ui.add(btn)
 }
 

@@ -214,14 +214,14 @@ impl Editor {
                         (_, _, true) => {
                             let who = match &a.state {
                                 SessionState::Checking(Some(w)) => w.clone(),
-                                _ => "Signing in".into(),
+                                _ => crate::i18n::tr("Signing in").into(),
                             };
                             ui.label(RichText::new(who).size(15.0).strong().color(pal.text));
                             ui.add_space(4.0);
                             ui.horizontal(|ui| {
                                 ui.add(egui::Spinner::new().size(11.0).color(pal.text_muted));
                                 ui.add_space(6.0);
-                                ui.label(RichText::new("Checking with Roblox…").size(12.0).color(pal.text_muted));
+                                ui.label(RichText::new(crate::i18n::tr("Checking with Roblox…")).size(12.0).color(pal.text_muted));
                             });
                         }
                         (Some(m), false, false) if offline => {
@@ -230,12 +230,12 @@ impl Editor {
                             ui.label(RichText::new(format!("@{} · offline, saved profile", m.name)).size(12.0).color(pal.text_muted));
                         }
                         _ if offline => {
-                            ui.label(RichText::new("Offline").size(15.0).strong().color(pal.text));
+                            ui.label(RichText::new(crate::i18n::tr("Offline")).size(15.0).strong().color(pal.text));
                         }
                         _ => {
-                            ui.label(RichText::new("Not signed in").size(15.0).strong().color(pal.text));
+                            ui.label(RichText::new(crate::i18n::tr("Not signed in")).size(15.0).strong().color(pal.text));
                             ui.add_space(2.0);
-                            ui.label(RichText::new("Sign in to open your places").size(12.0).color(pal.text_muted));
+                            ui.label(RichText::new(crate::i18n::tr("Sign in to open your places")).size(12.0).color(pal.text_muted));
                         }
                     }
                 });
@@ -247,11 +247,11 @@ impl Editor {
             };
             if let Some(text) = problem {
                 ui.add_space(10.0);
-                ui.add(egui::Label::new(RichText::new(text).size(12.0).color(pal.warning)).wrap());
+                ui.add(egui::Label::new(RichText::new(crate::i18n::tr(&text)).size(12.0).color(pal.warning)).wrap());
             }
             if offline {
                 ui.add_space(8.0);
-                let retry = egui::Button::new(RichText::new("Try again").color(pal.text_on_accent))
+                let retry = egui::Button::new(RichText::new(crate::i18n::tr("Try again")).color(pal.text_on_accent))
                     .fill(pal.accent)
                     .corner_radius(8.0)
                     .min_size(egui::vec2(ui.available_width(), 36.0));
@@ -265,12 +265,12 @@ impl Editor {
         if a.adding || (!signed && !checking && !offline && accounts.is_empty()) {
             // Add account: one field, one button.
             pad(ui, 14.0, 12.0, |ui| {
-                ui.label(RichText::new("Add account").size(13.0).strong().color(pal.text));
+                ui.label(RichText::new(crate::i18n::tr("Add account")).size(13.0).strong().color(pal.text));
                 ui.add_space(8.0);
                 let field = ui.add(
                     egui::TextEdit::singleline(&mut a.cookie_input)
                         .password(true)
-                        .hint_text("Paste .ROBLOSECURITY cookie")
+                        .hint_text(crate::i18n::tr("Paste .ROBLOSECURITY cookie"))
                         .margin(egui::vec2(8.0, 6.0))
                         .desired_width(f32::INFINITY),
                 );
@@ -283,7 +283,7 @@ impl Editor {
                 }
                 ui.add_space(6.0);
                 ui.label(
-                    RichText::new("From a browser signed in to roblox.com")
+                    RichText::new(crate::i18n::tr("From a browser signed in to roblox.com"))
                         .size(11.5)
                         .color(pal.text_muted),
                 );
@@ -305,7 +305,7 @@ impl Editor {
                             ui.vertical_centered(|ui| {
                                 match &code {
                                     Some(c) => {
-                                        ui.label(RichText::new("Enter this code on Roblox").size(12.0).color(pal.text_muted));
+                                        ui.label(RichText::new(crate::i18n::tr("Enter this code on Roblox")).size(12.0).color(pal.text_muted));
                                         ui.add_space(4.0);
                                         ui.label(RichText::new(c).size(26.0).monospace().strong().color(pal.text));
                                         if q.copied {
@@ -318,12 +318,12 @@ impl Editor {
                                         }
                                         ui.add_space(6.0);
                                         ui.horizontal(|ui| {
-                                            if ui.small_button("Copy code").clicked() {
+                                            if ui.small_button(crate::i18n::tr("Copy code")).clicked() {
                                                 copy_login_code(ui.ctx(), c);
                                                 q.copied = true;
                                             }
                                             ui.add_space(8.0);
-                                            if ui.link(RichText::new("Open the page again").size(11.5)).clicked() {
+                                            if ui.link(RichText::new(crate::i18n::tr("Open the page again")).size(11.5)).clicked() {
                                                 copy_login_code(ui.ctx(), c);
                                                 q.copied = true;
                                                 q.opened = false;
@@ -350,7 +350,7 @@ impl Editor {
                 } else {
                     let browser = ui.add_enabled(
                         !a.busy(),
-                        egui::Button::new(RichText::new("Sign in with your browser").color(pal.text))
+                        egui::Button::new(RichText::new(crate::i18n::tr("Sign in with your browser")).color(pal.text))
                             .fill(pal.card)
                             .stroke(egui::Stroke::new(1.0, pal.border))
                             .corner_radius(8.0)
@@ -372,7 +372,7 @@ impl Editor {
                 ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.spacing_mut().item_spacing.x = 6.0;
                     let ready = !a.busy() && !a.cookie_input.trim().is_empty();
-                    let label = if a.busy() { "Signing in…" } else { "Sign in" };
+                    let label = crate::i18n::tr(if a.busy() { "Signing in…" } else { "Sign in" });
                     go |= ui
                         .add_enabled(
                             ready,
@@ -384,7 +384,7 @@ impl Editor {
                         .clicked();
                     if (signed || !accounts.is_empty() || a.quick.is_some())
                         && ui
-                            .add(egui::Button::new(RichText::new("Cancel").color(pal.text_muted)).fill(egui::Color32::TRANSPARENT).corner_radius(8.0).min_size(egui::vec2(64.0, 28.0)))
+                            .add(egui::Button::new(RichText::new(crate::i18n::tr("Cancel")).color(pal.text_muted)).fill(egui::Color32::TRANSPARENT).corner_radius(8.0).min_size(egui::vec2(64.0, 28.0)))
                             .clicked()
                     {
                         if let Some(q) = &a.quick {
@@ -421,7 +421,7 @@ impl Editor {
                     let mut on_x = false;
                     if a.confirm_remove == Some(x.id) {
                         let rr = egui::Rect::from_min_max(egui::pos2(r.max.x - 92.0, r.center().y - 12.0), egui::pos2(r.max.x - 14.0, r.center().y + 12.0));
-                        let b = ui.put(rr, egui::Button::new(RichText::new("Remove").size(12.0).color(pal.text_on_accent)).fill(pal.danger).corner_radius(6.0));
+                        let b = ui.put(rr, egui::Button::new(RichText::new(crate::i18n::tr("Remove")).size(12.0).color(pal.text_on_accent)).fill(pal.danger).corner_radius(6.0));
                         if b.clicked() {
                             todo = Some(Do::Remove(x.id));
                         }
@@ -436,7 +436,7 @@ impl Editor {
                             a.confirm_remove = Some(x.id);
                         }
                         on_x = xh.hovered();
-                        xh.on_hover_text("Remove from this computer");
+                        xh.on_hover_text(crate::i18n::tr("Remove from this computer"));
                     }
                     if resp.clicked() && !on_x && !busy {
                         todo = Some(Do::Switch(x.id));
@@ -450,6 +450,10 @@ impl Editor {
                 ui.add_space(2.0);
             } else {
                 ui.add_space(6.0);
+            }
+            let language = format!("Bahasa / Language: {}", crate::i18n::language_name());
+            if pop_row(ui, "settings", &language, true).clicked() {
+                crate::i18n::next_language();
             }
             if pop_row(ui, "user-plus", "Add account", !a.busy()).clicked() {
                 a.adding = true;
@@ -580,6 +584,7 @@ fn icon_plate(ui: &mut egui::Ui, icon: &str, size: f32) {
 
 /// A full-width menu row: icon and label, hover highlight.
 fn pop_row(ui: &mut egui::Ui, icon: &str, label: &str, enabled: bool) -> egui::Response {
+    let label = crate::i18n::tr(label);
     let pal = theme::current();
     let sense = if enabled { egui::Sense::click() } else { egui::Sense::hover() };
     let (r, resp) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 34.0), sense);

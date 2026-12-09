@@ -186,7 +186,7 @@ fn top_bar_cached_widths(ui: &mut egui::Ui, pal: &theme::ThemePalette) -> TopBar
             + 18.0;
         let tab_widths = std::array::from_fn(|i| {
             let t = RibbonTab::ALL[i];
-            let tw = f.layout_no_wrap(t.label().into(), tab_font.clone(), pal.text).size().x;
+            let tw = f.layout_no_wrap(crate::i18n::tr(t.label()).into(), tab_font.clone(), pal.text).size().x;
             (tw + 18.0).clamp(44.0, 76.0)
         });
         TopBarWidthCache {
@@ -762,7 +762,7 @@ impl Editor {
                                 );
                             }
                             let col = if active { pal.text } else { pal.text_muted };
-                            ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, t.label(), tab_font.clone(), col);
+                            ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, crate::i18n::tr(t.label()), tab_font.clone(), col);
                             ed.ui_rects.insert(tab_rect_key(t), r);
                             if resp.clicked() {
                                 ed.ui.tab = t;
@@ -2215,7 +2215,7 @@ impl Editor {
                             let cur_tab = self.ui.tab;
                             let font = egui::FontId::proportional(13.0);
                             let label_w = ui.fonts_mut(|f| {
-                                f.layout_no_wrap(cur_tab.label().into(), font.clone(), pal.text).size().x
+                                f.layout_no_wrap(crate::i18n::tr(cur_tab.label()).into(), font.clone(), pal.text).size().x
                             });
                             let dd_w = (18.0 + 6.0 + label_w + 6.0 + 14.0 + 12.0).max(96.0);
                             let (dd_r, dd_resp) = ui.allocate_exact_size(Vec2::new(dd_w, 30.0), Sense::click());
@@ -2240,7 +2240,7 @@ impl Editor {
                             ui.painter().text(
                                 egui::pos2(dd_r.left() + 28.0, dd_r.center().y),
                                 egui::Align2::LEFT_CENTER,
-                                cur_tab.label(),
+                                crate::i18n::tr(cur_tab.label()),
                                 font.clone(),
                                 pal.text,
                             );
@@ -2285,7 +2285,7 @@ impl Editor {
                                         ui.painter().text(
                                             egui::pos2(row_r.left() + 30.0, row_r.center().y),
                                             egui::Align2::LEFT_CENTER,
-                                            t.label(),
+                                            crate::i18n::tr(t.label()),
                                             egui::FontId::proportional(13.0),
                                             if active { pal.text } else { pal.text_muted },
                                         );
