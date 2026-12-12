@@ -1516,6 +1516,8 @@ pub fn run() -> eframe::Result<()> {
         .spawn(|| {
             let _ = rustudio_core::api::get();
         });
+    // Interface language for every label, button and menu (not text boxes).
+    egui::set_text_translator(i18n::translate_widget_text);
     let options = eframe::NativeOptions {
         renderer: eframe::Renderer::Wgpu,
         viewport,

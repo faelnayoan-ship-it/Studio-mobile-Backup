@@ -4721,7 +4721,7 @@ impl Editor {
             asset_type,
             target_refs: refs,
             name: default_name,
-            description: format!("Published from Rustudio ({asset_type})"),
+            description: format!("Published from STUDIO MOBILE ({asset_type})"),
             creator_group_id: None,
             groups,
             groups_loading,

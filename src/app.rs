@@ -5928,7 +5928,7 @@ impl RustudioApp {
                         ui.add_space(8.0);
                         ui.label(
                             egui::RichText::new(
-                                "Show your friends what you're building in RustudioAndroid on your Discord profile (e.g. \"Editing Baseplate\"). You can change this anytime in Studio Settings → Interface.",
+                                "Show your friends what you're building in STUDIO MOBILE on your Discord profile (e.g. \"Editing Baseplate\"). You can change this anytime in Studio Settings → Interface.",
                             )
                             .size(12.5)
                             .color(theme::current().text_dim),
@@ -6390,7 +6390,7 @@ impl RustudioApp {
                 crate::studio_settings::ThemeUiAction::ImportXmlTheme => {
                     let req = Request::new()
                         .set_title("Import XML Theme")
-                        .add_filter("Rustudio XML Theme", &["xml"]);
+                        .add_filter("STUDIO MOBILE XML Theme", &["xml"]);
                     self.ed.dialogs.start(Purpose::ImportXmlTheme, req, Kind::PickFile);
                 }
                 crate::studio_settings::ThemeUiAction::ExportXmlThemeDocs => {

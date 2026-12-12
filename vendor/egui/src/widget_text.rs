@@ -2,6 +2,22 @@ use core::fmt::Formatter;
 use epaint::text::{IntoTag, TextFormat, VariationCoords};
 use std::{borrow::Cow, sync::Arc};
 
+/// Optional interface translator (patched in for STUDIO MOBILE). Applied only to
+/// label/button/menu text (`WidgetText::Text` and `RichText`), never to `TextEdit`
+/// content, so user text and scripts stay as typed.
+static TEXT_TRANSLATOR: std::sync::OnceLock<fn(&str) -> Option<String>> = std::sync::OnceLock::new();
+
+pub fn set_text_translator(f: fn(&str) -> Option<String>) {
+    let _ = TEXT_TRANSLATOR.set(f);
+}
+
+fn translated(text: String) -> String {
+    match TEXT_TRANSLATOR.get() {
+        Some(f) => f(&text).unwrap_or(text),
+        None => text,
+    }
+}
+
 use crate::{
     Align, Color32, FontFamily, FontSelection, Galley, Style, TextStyle, TextWrapMode, Ui, Visuals,
     text::{LayoutJob, TextWrapping},
@@ -418,6 +434,7 @@ impl RichText {
             italics,
             raised,
         } = self;
+        let text = if code { text } else { translated(text) };
 
         let line_color = text_color.unwrap_or_else(|| style.visuals.text_color());
         let text_color = text_color.unwrap_or(crate::Color32::PLACEHOLDER);
@@ -719,7 +736,7 @@ impl WidgetText {
     ) -> Arc<LayoutJob> {
         match self {
             Self::Text(text) => Arc::new(LayoutJob::simple_format(
-                text,
+                translated(text),
                 TextFormat {
                     font_id: FontSelection::Default.resolve(style),
                     color: crate::Color32::PLACEHOLDER,
@@ -777,7 +794,7 @@ impl WidgetText {
                     .fonts_mut(|f| f.row_height(&font_id) + style.spacing.extra_text_line_spacing);
 
                 let mut layout_job = LayoutJob::simple_format(
-                    text,
+                    translated(text),
                     TextFormat {
                         font_id,
                         color,

@@ -1,0 +1,902 @@
+Stop the game to edit terrain.	Hentikan permainan untuk mengedit medan.
+(History disabled)	(Riwayat dinonaktifkan)
+(None)	(Tidak ada)
++ Clip	+ Klip
++ Folder	+ Folder
++ Key Cam	+ Kunci Kamera
++ Key Props	+ Kunci Properti
++ Key VFX	+ Kunci VFX
++ Keyframe	+ Keyframe
++ Query	+ Kueri
++ Rule	+ Aturan
++ StyleSheet	+ StyleSheet
+- Key	- Kunci
+100-Char Connect Code	Kode Sambung 100 Karakter
+3D & Roblox Models	Model 3D & Roblox
+3D Files	File 3D
+3D Models	Model 3D
+3D Render Scale, Anti-Aliasing, Quality Presets & Performance Overlay:	Skala Render 3D, Anti-Aliasing, Preset Kualitas & Overlay Performa:
+A native editor for Roblox places. Not made by Roblox.	Editor native untuk place Roblox. Bukan buatan Roblox.
+Accessories	Aksesori
+Active Group:	Grup Aktif:
+Active Rig:	Rig Aktif:
+Add	Tambah
+Add Collaborator	Tambah Kolaborator
+Add Experience Event	Tambah Event Pengalaman
+Add Group	Tambah Grup
+Add KeyframeMarker event at playhead	Tambah event KeyframeMarker di playhead
+Add Tag	Tambah Tag
+Add a place file (.rbxl / .rbxlx) as a template, or drop one on the page	Tambahkan file place (.rbxl / .rbxlx) sebagai templat, atau jatuhkan ke halaman ini
+Add rule	Tambah aturan
+Add to Folder	Tambah ke Folder
+Album	Album
+Align	Ratakan
+Align Axes	Ratakan Sumbu
+All Files Access	Akses Semua File
+All Supported Assets	Semua Aset yang Didukung
+All calls are currently allowed until STUDIO MOBILE closes.	Semua panggilan diizinkan sampai STUDIO MOBILE ditutup.
+All files	Semua file
+Allow	Izinkan
+Allow Third Party Sales	Izinkan Penjualan Pihak Ketiga
+Allow Third Party Teleports	Izinkan Teleport Pihak Ketiga
+Allow all this session	Izinkan semua di sesi ini
+Analyzing scripts in background…	Menganalisis skrip di latar belakang…
+Analyzing scripts…	Menganalisis skrip…
+Animations	Animasi
+Applies to the live Team Create place: every collaborator gets it	Berlaku untuk place Team Create yang aktif: semua kolaborator mendapatkannya
+Apply	Terapkan
+Apply Asset	Terapkan Aset
+Approval Mode	Mode Persetujuan
+Arguments	Argumen
+Artist	Artis
+Ask again	Tanya lagi
+Asset Details	Detail Aset
+Asset ID or URI (numbers auto-format to rbxassetid://...):	ID Aset atau URI (angka otomatis menjadi rbxassetid://...):
+Asset Name:	Nama Aset:
+Asset Type	Jenis Aset
+Assets from unverified sources add more risk of violative behavior	Aset dari sumber tidak terverifikasi menambah risiko pelanggaran
+Attach Part or Weapon to Hand / Limb / Part	Pasang Part atau Senjata ke Tangan / Anggota Tubuh / Part
+Attach Point:	Titik Pasang:
+Attach to Active Character	Pasang ke Karakter Aktif
+Attach to Limb / Part	Pasang ke Anggota Tubuh / Part
+Attribute name	Nama atribut
+Audio	Audio
+Auto	Otomatis
+Auto Update	Pembaruan Otomatis
+Auto-Recovery Available	Pemulihan Otomatis Tersedia
+Automatic	Otomatis
+Avatar Settings	Pengaturan Avatar
+Avatar Type	Tipe Avatar
+Avatar Type Sync Warning	Peringatan Sinkron Tipe Avatar
+BUILT-IN THEMES	TEMA BAWAAN
+Back	Kembali
+Backup	Cadangkan
+Bahasa / Language	Bahasa / Language
+Based on Rustudio (GPL-3.0-or-later)	Berbasis Rustudio (GPL-3.0-or-later)
+Basic Info	Info Dasar
+Bearer Token	Token Bearer
+Body	Isi
+Bones / Chain	Tulang / Rantai
+Bring Forward (ZIndex +1)	Bawa ke Depan (ZIndex +1)
+Browse .lua / .luau…	Telusuri .lua / .luau…
+Browse File (.rbxm / .rbxmx / .lua / .luau)	Pilih File (.rbxm / .rbxmx / .lua / .luau)
+Browse the Creator Store, your inventory and your creations after you sign in to Roblox.	Jelajahi Creator Store, inventaris, dan karya Anda setelah masuk ke Roblox.
+Browse…	Telusuri…
+Built-in Procedural Plugins	Plugin Prosedural Bawaan
+Bulk import images, audio, models, or meshes	Impor massal gambar, audio, model, atau mesh
+Buy…	Beli…
+CPU Work Time	Waktu Kerja CPU
+Cam / VFX	Kamera / VFX
+Camera Max Zoom Distance	Jarak Zoom Maksimum Kamera
+Camera Min Zoom Distance	Jarak Zoom Minimum Kamera
+Camera Track	Track Kamera
+Cancel	Batal
+Cancel this stalled or failed attempt and try opening again	Batalkan percobaan yang macet atau gagal ini lalu coba buka lagi
+Capture current viewport Camera position, rotation & FOV at playhead	Rekam posisi, rotasi & FOV kamera viewport saat ini di playhead
+Catalog	Katalog
+Categories	Kategori
+Category	Kategori
+Center	Tengah
+Center in Parent	Tengahkan di Induk
+Chain Axis	Sumbu Rantai
+ChatGPT MCP Connector	Konektor MCP ChatGPT
+Check	Periksa
+Check again	Periksa lagi
+Check for differences	Periksa perbedaan
+Choose File...	Pilih File...
+Choose an asset to import	Pilih aset untuk diimpor
+Choose which tool calls pause for your confirmation in the editor.	Pilih panggilan alat mana yang menunggu konfirmasi Anda di editor.
+Clear	Bersihkan
+Clear Bones	Hapus Tulang
+Clear Completed	Hapus yang Selesai
+Clear Output	Bersihkan Output
+Clear all	Hapus semua
+Clear filter	Hapus filter
+Clear search	Hapus pencarian
+Clear the log	Bersihkan log
+Click Save to push Permissions changes to Roblox.	Klik Simpan untuk mengirim perubahan Izin ke Roblox.
+Click to Reload	Klik untuk Muat Ulang
+Client Quick-Setup	Pengaturan Cepat Klien
+Clip duration (seconds)	Durasi klip (detik)
+Close	Tutup
+Close (Esc)	Tutup (Esc)
+Close anyway	Tetap tutup
+Close panel	Tutup panel
+Close this dialog for now; click the Team Create status badge to reopen	Tutup dialog ini dulu; klik lencana status Team Create untuk membukanya lagi
+Collaborate	Kolaborasi
+Collaborators	Kolaborator
+Collapse Toolbar into Floating Viewport Palette	Ciutkan Toolbar menjadi Palet Viewport Mengambang
+Collision Radius	Radius Tabrakan
+Color	Warna
+Color: select parts first	Warna: pilih part dulu
+Columns	Kolom
+Commit	Komit
+Compare every file with the place again	Bandingkan lagi setiap file dengan place
+Compare every file with the place; differences wait here	Bandingkan setiap file dengan place; perbedaan menunggu di sini
+Configure / View in Browser	Atur / Lihat di Browser
+Confirm?	Konfirmasi?
+Connect Discord	Hubungkan Discord
+Connect Discord Rich Presence?	Hubungkan Discord Rich Presence?
+Connect STUDIO MOBILE to ChatGPT either as a native MCP Connector or via the STUDIO MOBILE Custom GPT:	Hubungkan STUDIO MOBILE ke ChatGPT sebagai Konektor MCP native atau lewat Custom GPT STUDIO MOBILE:
+Constraint: select one or more parts first	Constraint: pilih satu atau lebih part dulu
+Contains	Berisi
+Continue Anyway	Tetap Lanjutkan
+Continue Offline (Limited Mode)	Lanjut Offline (Mode Terbatas)
+Continue in Background	Lanjutkan di Latar Belakang
+Convert Position & Size to Offset (px)	Ubah Posisi & Ukuran ke Offset (px)
+Convert Position & Size to Scale	Ubah Posisi & Ukuran ke Skala
+Copied!	Tersalin!
+Copy	Salin
+Copy All	Salin Semua
+Copy All Visible Output	Salin Semua Output yang Terlihat
+Copy As	Salin Sebagai
+Copy Asset ID	Salin ID Aset
+Copy Diagnostic Log Path	Salin Path Log Diagnostik
+Copy ID	Salin ID
+Copy ID (rbxassetid://...)	Salin ID (rbxassetid://...)
+Copy Link	Salin Tautan
+Copy Log	Salin Log
+Copy Numeric ID	Salin ID Angka
+Copy Path	Salin Path
+Copy Place ID	Salin ID Place
+Copy Report	Salin Laporan
+Copy full diagnostic log to clipboard	Salin seluruh log diagnostik ke papan klip
+Copy original path	Salin path asli
+Copy path	Salin path
+Copy start place ID	Salin ID place awal
+Copy universe ID	Salin ID universe
+Could not download official Roblox Studio plugins (you appear to be offline).	Tidak bisa mengunduh plugin resmi Roblox Studio (Anda tampaknya offline).
+Could not load assets	Gagal memuat aset
+Couldn’t load groups. Use Refresh to retry.	Gagal memuat grup. Tekan Segarkan untuk mencoba lagi.
+Creatable	Dapat dibuat
+Create	Buat
+Create / Edit Event	Buat / Edit Event
+Create a new subplace in this experience	Buat subplace baru di pengalaman ini
+Create in	Buat di
+Create, edit, and schedule in-experience events (stored in ReplicatedStorage.ExperienceEvents so scripts can read them live).	Buat, edit, dan jadwalkan event dalam pengalaman (disimpan di ReplicatedStorage.ExperienceEvents agar skrip bisa membacanya langsung).
+Creates a new 100-character secret and invalidates existing Claude & ChatGPT links	Membuat rahasia 100 karakter baru dan membatalkan tautan Claude & ChatGPT yang ada
+Creating...	Membuat...
+Creator	Kreator
+Creator Store	Creator Store
+Creator:	Kreator:
+Creators	Kreator
+Current:	Saat ini:
+Curve Graph Editor	Editor Grafik Kurva
+Custom	Kustom
+Custom tabs: not in STUDIO MOBILE yet	Tab kustom: belum ada di STUDIO MOBILE
+Cut	Potong
+Damping	Peredaman
+DataModel Instances	Instance DataModel
+Dead zone	Zona mati
+Default	Bawaan
+Del	Hapus
+Delete	Hapus
+Delete (Del)	Hapus (Del)
+Delete Folder	Hapus Folder
+Delete camera keyframe	Hapus keyframe kamera
+Delete group	Hapus grup
+Delete imported theme	Hapus tema yang diimpor
+Delete keyframe at playhead	Hapus keyframe di playhead
+Deleted instances	Instance yang dihapus
+Deny	Tolak
+Deprecated	Usang
+Description	Deskripsi
+Description (optional)	Deskripsi (opsional)
+Description:	Deskripsi:
+Design Sheets & Rules	Lembar Desain & Aturan
+Destination:	Tujuan:
+Detach	Lepas
+Detach and forget	Lepas dan lupakan
+Detach, and don't attach this project again when the place opens	Lepas, dan jangan pasang proyek ini lagi saat place dibuka
+Details	Detail
+Developer Products & Passes are managed via Roblox Creator Hub or Open Cloud.	Developer Products & Pass dikelola lewat Roblox Creator Hub atau Open Cloud.
+Did you mean	Maksud Anda
+Direct Tunnel URL (Fallback)	URL Terowongan Langsung (Cadangan)
+Discard	Buang
+Discard unsaved changes?	Buang perubahan yang belum disimpan?
+Dismiss	Tutup
+Dismiss banner	Tutup banner
+Dismiss banner (Project Recovery remains available via Save to Roblox or Experience Settings)	Tutup banner (Pemulihan Proyek tetap tersedia lewat Simpan ke Roblox atau Pengaturan Pengalaman)
+Dismiss network warning	Tutup peringatan jaringan
+Dismiss this warning and allow saving despite the listed sync issues	Tutup peringatan ini dan tetap izinkan menyimpan meski ada masalah sinkron
+Dock Back	Kembalikan ke Dok
+Dock back into main layout	Kembalikan ke tata letak utama
+Done	Selesai
+Dope Sheet timeline	Timeline Dope Sheet
+Download Official	Unduh Resmi
+Download again	Unduh lagi
+Download and open a local copy without waiting for Team Create	Unduh dan buka salinan lokal tanpa menunggu Team Create
+Download the latest version (the cached copy when Roblox can't be reached)	Unduh versi terbaru (salinan cache bila Roblox tidak terjangkau)
+Download this version and publish it as a new live version	Unduh versi ini dan terbitkan sebagai versi live baru
+Drag to turn, scroll to zoom	Seret untuk memutar, gulir untuk zoom
+Dragger settings: movement mode, collisions, joins and snapping	Pengaturan dragger: mode gerak, tabrakan, sambungan, dan snap
+Drop a .rbxl or .rbxlx file to add it as a template	Jatuhkan file .rbxl atau .rbxlx untuk menambahkannya sebagai templat
+Drop onto the bounding box of the part under the mouse instead of its shape	Jatuhkan ke kotak batas part di bawah kursor, bukan ke bentuknya
+Dropped parts are welded to the parts they touch	Part yang dijatuhkan dilas ke part yang disentuhnya
+Dup	Dup
+Duplicate	Duplikat
+Duplicate (Ctrl+D)	Duplikat (Ctrl+D)
+Edit	Edit
+Edit Event:	Edit Event:
+Edit Place...	Edit Place...
+Edit permissions	Edit izin
+Editor UI Size	Ukuran UI Editor
+Editor Virtual Joystick & Touch Look	Joystick Virtual Editor & Lihat Sentuh
+Enable MCP	Aktifkan MCP
+Enable Studio Access to API Services	Aktifkan Akses Studio ke Layanan API
+Enable at least one axis (X, Y, or Z).	Aktifkan setidaknya satu sumbu (X, Y, atau Z).
+End (UTC)	Selesai (UTC)
+Enter ID	Masukkan ID
+Enter Luau command (Ctrl+Enter to run)…	Masukkan perintah Luau (Ctrl+Enter untuk menjalankan)…
+Error	Error
+Events	Event
+Expand / Restore Size	Perbesar / Kembalikan Ukuran
+Expand Toolbar	Perluas Toolbar
+Experience Events	Event Pengalaman
+Experience Places	Place Pengalaman
+Experience Settings	Pengaturan Pengalaman
+Export Crash Report	Ekspor Laporan Crash
+Export Crash Report (.txt)	Ekspor Laporan Crash (.txt)
+Export XML Documentation	Ekspor Dokumentasi XML
+Export XML Theme Documentation	Ekspor Dokumentasi Tema XML
+Export as .obj	Ekspor sebagai .obj
+Export as glTF	Ekspor sebagai glTF
+FPS (empty: Unlimited)	FPS (kosong: Tanpa batas)
+Failed	Gagal
+Failed Plugins	Plugin Gagal
+Fetch	Ambil
+Fetching official Roblox Studio plugins...	Mengambil plugin resmi Roblox Studio...
+File	File
+Files	File
+Files and folders you open show up here.	File dan folder yang Anda buka muncul di sini.
+Fill	Isi
+Fill Parent	Isi Induk
+Filter built-in plugins...	Saring plugin bawaan...
+Filter members…	Saring anggota…
+Filter scripts…	Saring skrip…
+Filter tags…	Saring tag…
+Filter...	Saring...
+Filters	Filter
+Find	Cari
+Find & Replace (Ctrl+F / Ctrl+H)	Cari & Ganti (Ctrl+F / Ctrl+H)
+Find Plugins	Cari Plugin
+Find a player by name or id	Cari pemain berdasarkan nama atau id
+Find text across all scripts…	Cari teks di semua skrip…
+Finds any open STUDIO MOBILE window automatically (recommended on desktop).	Menemukan jendela STUDIO MOBILE yang terbuka secara otomatis (disarankan di desktop).
+Find…	Cari…
+First-Time Asset Setup Needed	Perlu Penyiapan Aset Pertama Kali
+Float in Window	Mengambang di Jendela
+Floor Collision (keep rig feet flush with the ground)	Tabrakan Lantai (jaga kaki rig tetap rata dengan tanah)
+Fly to	Terbang ke
+Folder	Folder
+Folder name:	Nama folder:
+Folder:	Folder:
+Forget	Lupakan
+Frame Rate (FPS)	Frame Rate (FPS)
+Frame Time	Waktu Frame
+Friend	Teman
+From GitHub Link	Dari Tautan GitHub
+From Local File	Dari File Lokal
+Fullscreen viewport & plugins (hides Studio GUI)	Viewport layar penuh & plugin (menyembunyikan GUI Studio)
+GPU Scene Time	Waktu Scene GPU
+Generate	Buat
+Generate Smart Bones	Buat Smart Bones
+Glob patterns, one per line (relative to the project folder):	Pola glob, satu per baris (relatif terhadap folder proyek):
+Go	Pergi
+Go to Line:	Ke Baris:
+Graphics Adapter	Adaptor Grafis
+Gravity	Gravitasi
+Grid	Grid
+Group	Grup
+HTTP Requests	Permintaan HTTP
+Hide Group	Sembunyikan Grup
+Hide for 12 hours	Sembunyikan 12 jam
+Hide this template (Reset brings it back)	Sembunyikan templat ini (Reset memunculkannya kembali)
+Hierarchy	Hierarki
+Hierarchy:	Hierarki:
+Home	Beranda
+Humanoid Stats	Statistik Humanoid
+IMPORTED	DIIMPOR
+Icons: Tabler Icons (MIT). See CREDITS.md.	Ikon: Tabler Icons (MIT). Lihat CREDITS.md.
+If Team Create is stuck on Roblox's server, use Project Recovery to disable or reset Team Create, publish as a new experience, or save a .rbxl backup.	Jika Team Create macet di server Roblox, gunakan Pemulihan Proyek untuk menonaktifkan atau mereset Team Create, menerbitkan sebagai pengalaman baru, atau menyimpan cadangan .rbxl.
+Image	Gambar
+Images	Gambar
+Import	Impor
+Import 3D Model	Impor Model 3D
+Import 3D Settings	Pengaturan Impor 3D
+Import 3D… (Ctrl+M)	Impor 3D… (Ctrl+M)
+Import Animation	Impor Animasi
+Import Animation…	Impor Animasi…
+Import Assets	Impor Aset
+Import Assets...	Impor Aset...
+Import Audio	Impor Audio
+Import Audio…	Impor Audio…
+Import ID:	ID Impor:
+Import Image / Decal	Impor Gambar / Decal
+Import Image…	Impor Gambar…
+Import Plugin	Impor Plugin
+Import Plugin…	Impor Plugin…
+Import Roblox Model…	Impor Model Roblox…
+Import Script	Impor Skrip
+Import Script…	Impor Skrip…
+Import Shakify	Impor Shakify
+Import XML Theme	Impor Tema XML
+Import XML Theme File	Impor File Tema XML
+Import a local .rbxm, .rbxmx, .lua, or .luau file.	Impor file .rbxm, .rbxmx, .lua, atau .luau lokal.
+Import baked frames from ReplicatedStorage.CameraShakifyTrack	Impor frame hasil bake dari ReplicatedStorage.CameraShakifyTrack
+Import from Studio…	Impor dari Studio…
+Info	Info
+Insert	Sisipkan
+Insert 4-space indent	Sisipkan indentasi 4 spasi
+Insert Into Selection	Sisipkan ke Pilihan
+Insert Local	Sisipkan Lokal
+Insert as	Sisipkan sebagai
+Insert from File	Sisipkan dari File
+Insert into Workspace	Sisipkan ke Workspace
+Insert into:	Sisipkan ke:
+Install	Pasang
+Install by asset id	Pasang lewat id aset
+Installed	Terpasang
+Invite	Undang
+Join Live Session	Gabung Sesi Live
+Joystick size (pt)	Ukuran joystick (pt)
+Keep server's	Pakai milik server
+Keep the place's version; these files sync again when they next change	Pertahankan versi place; file ini disinkron lagi saat berubah berikutnya
+Keeps this place open and links the new folder to it (Place wins: nothing in the place changes)	Membiarkan place ini terbuka dan menautkan folder baru (Place menang: tidak ada yang berubah di place)
+Keyboard	Keyboard
+Keyframe Events	Event Keyframe
+Leave without these edits?	Keluar tanpa perubahan ini?
+Length (seconds)	Panjang (detik)
+Line endings	Akhir baris
+Link to GUI	Tautkan ke GUI
+List	Daftar
+Live Session Peers	Peserta Sesi Live
+Live place: changes will be sent to the server without asking. Continue?	Place live: perubahan akan dikirim ke server tanpa bertanya. Lanjutkan?
+Live script edits are kept as private drafts until you commit them	Edit skrip live disimpan sebagai draf pribadi sampai Anda mengomitnya
+Load All Anyway	Tetap Muat Semua
+Load File	Muat File
+Load More	Muat Lainnya
+Loading groups...	Memuat grup...
+Loading groups…	Memuat grup…
+Loading more assets...	Memuat aset lainnya...
+Loading more…	Memuat lainnya…
+Loading places…	Memuat place…
+Loading settings...	Memuat pengaturan...
+Loading…	Memuat…
+Local Place Security	Keamanan Place Lokal
+Local Port	Port Lokal
+Localization	Lokalisasi
+Luau Scripts	Skrip Luau
+MCP server URL	URL server MCP
+Manage Plugins…	Kelola Plugin…
+Match Case	Cocokkan Huruf Besar/Kecil
+Material: select parts first	Material: pilih part dulu
+Max Players (1–700):	Pemain Maks (1–700):
+Minimize panel	Kecilkan panel
+Mode	Mode
+Models & 3D files	Model & file 3D
+Models, Animations & Meshes	Model, Animasi & Mesh
+Modified	Diubah
+Monetization	Monetisasi
+Move sensitivity	Sensitivitas gerak
+Move speed	Kecepatan gerak
+Move to Window	Pindah ke Jendela
+Move viewport camera & tap '+ Key Cam' to animate camera CFrame + FOV.	Gerakkan kamera viewport lalu ketuk '+ Kunci Kamera' untuk menganimasikan CFrame + FOV kamera.
+My Asset	Aset Saya
+My draft	Draf saya
+Name	Nama
+Name (e.g. Footstep)	Nama (mis. Footstep)
+Name:	Nama:
+New CollectionService tag…	Tag CollectionService baru…
+New Event:	Event Baru:
+New Folder...	Folder Baru...
+New Place...	Place Baru...
+New Subfolder...	Subfolder Baru...
+New Token	Token Baru
+New collision group…	Grup tabrakan baru…
+New folder:	Folder baru:
+New project…	Proyek baru…
+New script files	File skrip baru
+Next Match (Enter)	Hasil Berikutnya (Enter)
+Next Play Rig:	Rig Play Berikutnya:
+Next keyframe	Keyframe berikutnya
+No Accessory selected or found in Workspace. Select an Accessory to inspect or fit it.	Tidak ada Aksesori yang dipilih atau ditemukan di Workspace. Pilih Aksesori untuk memeriksa atau menyesuaikannya.
+No CollectionService tags in this place yet. Add one above.	Belum ada tag CollectionService di place ini. Tambahkan di atas.
+No GPU renderer active	Tidak ada renderer GPU aktif
+No Humanoid child found on this rig.	Tidak ada anak Humanoid di rig ini.
+No KeyframeSequence selected.	Tidak ada KeyframeSequence yang dipilih.
+No MCP activity yet	Belum ada aktivitas MCP
+No Motor6D / AnimationConstraint / Bone joints found on this rig.	Tidak ada sambungan Motor6D / AnimationConstraint / Bone di rig ini.
+No Permissions Requested	Tidak Ada Izin yang Diminta
+No Rig or Workspace available.	Tidak ada Rig atau Workspace.
+No Rig or target selected. Select any Rig, Part, MeshPart, or Model in Workspace to animate.	Tidak ada Rig atau target yang dipilih. Pilih Rig, Part, MeshPart, atau Model di Workspace untuk dianimasikan.
+No Rig selected or found in Workspace.	Tidak ada Rig yang dipilih atau ditemukan di Workspace.
+No Studio install found.	Instalasi Studio tidak ditemukan.
+No StyleSheets in this place yet. Click + StyleSheet to create one in ReplicatedStorage.	Belum ada StyleSheet di place ini. Klik + StyleSheet untuk membuatnya di ReplicatedStorage.
+No WrapLayer or WrapTarget instances found on the selected rig.	Tidak ada instance WrapLayer atau WrapTarget di rig yang dipilih.
+No collaborators added yet.	Belum ada kolaborator.
+No config files created yet.	Belum ada file konfigurasi.
+No custom XML themes imported yet.	Belum ada tema XML kustom yang diimpor.
+No diagnostic entries yet…	Belum ada entri diagnostik…
+No experience events yet. Create one below.	Belum ada event pengalaman. Buat di bawah.
+No file selected	Tidak ada file dipilih
+No folder-based project is currently open.	Tidak ada proyek berbasis folder yang terbuka.
+No groups	Tidak ada grup
+No items to show.	Tidak ada item untuk ditampilkan.
+No matching assets found.	Aset yang cocok tidak ditemukan.
+No matching built-in plugins.	Tidak ada plugin bawaan yang cocok.
+No places opened from Roblox yet. Open one from another tab, or by ID or URL below.	Belum ada place yang dibuka dari Roblox. Buka dari tab lain, atau lewat ID atau URL di bawah.
+No recorded actions yet.	Belum ada aksi yang terekam.
+No results found	Tidak ada hasil
+No scripts are open in the Script Editor yet.	Belum ada skrip yang terbuka di Editor Skrip.
+No scripts found.	Skrip tidak ditemukan.
+No syntax errors or warnings found.	Tidak ada error sintaks atau peringatan.
+No uncommitted Team Create script drafts.	Tidak ada draf skrip Team Create yang belum dikomit.
+None requested	Tidak ada yang diminta
+Not Now	Nanti Saja
+Not checked yet.	Belum diperiksa.
+Not saved to Roblox	Belum disimpan ke Roblox
+Notifications: not in STUDIO MOBILE yet	Notifikasi: belum ada di STUDIO MOBILE
+Number of simulated clients for Server & Clients	Jumlah klien simulasi untuk Server & Klien
+OK	OK
+Once complete, restart or reopen Clip Editor to use the official plugin. You can also continue offline with the built-in editor.	Setelah selesai, mulai ulang atau buka lagi Clip Editor untuk memakai plugin resmi. Anda juga bisa lanjut offline dengan editor bawaan.
+Only show items that contain one or more of the following instances	Hanya tampilkan item yang berisi satu atau lebih instance berikut
+Opacity	Opasitas
+Open	Buka
+Open 3D File (FBX, OBJ, GLB, GLTF)	Buka File 3D (FBX, OBJ, GLB, GLTF)
+Open Auto Save	Buka Simpan Otomatis
+Open Folder	Buka Folder
+Open Local Copy	Buka Salinan Lokal
+Open MicroProfiler	Buka MicroProfiler
+Open Output	Buka Output
+Open Place	Buka Place
+Open Project Recovery to disable/reset Team Create, publish as a new experience, or save a .rbxl backup	Buka Pemulihan Proyek untuk menonaktifkan/mereset Team Create, menerbitkan sebagai pengalaman baru, atau menyimpan cadangan .rbxl
+Open Project Recovery tools for this Team Create local copy	Buka alat Pemulihan Proyek untuk salinan lokal Team Create ini
+Open Roblox's newer version (your unsaved changes are discarded)	Buka versi Roblox yang lebih baru (perubahan yang belum disimpan dibuang)
+Open Script Activity	Buka Aktivitas Skrip
+Open Script Buffers	Buka Buffer Skrip
+Open Studio Settings (Graphics & Display)...	Buka Pengaturan Studio (Grafis & Tampilan)...
+Open a place to save or publish to Roblox.	Buka place untuk disimpan atau diterbitkan ke Roblox.
+Open by place ID or URL:	Buka lewat ID place atau URL:
+Open floating touch-friendly Moon/Eclipse-style Animator over the viewport	Buka Animator mengambang ramah sentuh gaya Moon/Eclipse di atas viewport
+Open folder	Buka folder
+Open in Console	Buka di Konsol
+Open in Roblox	Buka di Roblox
+Open in Web	Buka di Web
+Open on Creator Hub	Buka di Creator Hub
+Open on GitHub	Buka di GitHub
+Open on Roblox	Buka di Roblox
+Open or publish this place to Roblox to configure experience playability and permissions.	Buka atau terbitkan place ini ke Roblox untuk mengatur kebisaan dimainkan dan izin pengalaman.
+Open panel	Buka panel
+Open project folder	Buka folder proyek
+Open the local copy and launch Project Recovery to unstick Team Create or save elsewhere	Buka salinan lokal dan jalankan Pemulihan Proyek untuk melepas Team Create yang macet atau simpan di tempat lain
+Open the start place	Buka place awal
+Open this version	Buka versi ini
+Opening STUDIO MOBILE…	Membuka STUDIO MOBILE…
+Opening public tunnel and registering with relay…	Membuka terowongan publik dan mendaftar ke relay…
+Opt-in experimental and platform features. Changes are saved automatically.	Fitur eksperimental dan platform opsional. Perubahan disimpan otomatis.
+Optional description	Deskripsi opsional
+Order:	Urutan:
+Output	Output
+Output Settings	Pengaturan Output
+Overwrite	Timpa
+Overwriting this Team Create place replaces its server version with your local copy.	Menimpa place Team Create ini mengganti versi servernya dengan salinan lokal Anda.
+PLACES	PLACE
+PREVIEW	PRATINJAU
+Paid Access Price (Robux)	Harga Akses Berbayar (Robux)
+Paid plugins are bought on the Creator Store website	Plugin berbayar dibeli di situs Creator Store
+Pan	Geser
+Part Properties	Properti Part
+Paste	Tempel
+Paste a GitHub repo link (https://github.com/owner/repo) or a direct .luau/.lua/.rbxm/.rbxmx file link.	Tempel tautan repo GitHub (https://github.com/owner/repo) atau tautan langsung file .luau/.lua/.rbxm/.rbxmx.
+Paste your 100-character Connect Code directly into the chat.	Tempel Kode Sambung 100 karakter Anda langsung ke chat.
+Path to .lua / .luau file…	Path ke file .lua / .luau…
+Pause: not in STUDIO MOBILE yet	Jeda: belum ada di STUDIO MOBILE
+Pending Tool Evals	Evaluasi Alat Tertunda
+Permanent Cloud Link	Tautan Cloud Permanen
+Permanent MCP URL	URL MCP Permanen
+Permissions…	Izin…
+Physical drags and handle moves / scales stop where parts would overlap	Seretan fisik dan gerak / skala handle berhenti di tempat part akan bertumpuk
+Pick Selected Target	Pilih Target yang Dipilih
+Pick color	Pilih warna
+Place Info	Info Place
+Place description	Deskripsi place
+Place name	Nama place
+Play	Mainkan
+Playability	Kebisaan Dimainkan
+Playability & Access	Kebisaan Dimainkan & Akses
+Playable Devices	Perangkat yang Bisa Memainkan
+Please keep STUDIO MOBILE open while downloading…	Biarkan STUDIO MOBILE tetap terbuka saat mengunduh…
+Plugin Mode	Mode Plugin
+Plugin loading is turned off for this run.	Pemuatan plugin dimatikan untuk sesi ini.
+Plugins	Plugin
+Pop Out	Pisahkan
+Position (studs)	Posisi (stud)
+Position offset:	Offset posisi:
+Preparing scripts, physics, and character…	Menyiapkan skrip, fisika, dan karakter…
+Presets	Preset
+Presets keep their own skin tones instead of Studio's grey	Preset memakai warna kulitnya sendiri, bukan abu-abu Studio
+Presets:	Preset:
+Press Refresh to list them.	Tekan Segarkan untuk menampilkannya.
+Press Refresh to list your groups.	Tekan Segarkan untuk menampilkan grup Anda.
+Previous Match (Shift+Enter)	Hasil Sebelumnya (Shift+Enter)
+Previous Session Crashed	Sesi Sebelumnya Crash
+Previous keyframe	Keyframe sebelumnya
+Price	Harga
+Private Server Price (Robux)	Harga Server Privat (Robux)
+Process Memory (RSS)	Memori Proses (RSS)
+Project Recovery	Pemulihan Proyek
+Project Settings configure folder-based (Rojo / Argon) projects, including script sync rules, ignore globs, line endings, and sourcemaps.	Pengaturan Proyek mengatur proyek berbasis folder (Rojo / Argon), termasuk aturan sinkron skrip, glob yang diabaikan, akhir baris, dan sourcemap.
+Project name	Nama proyek
+Publish	Terbitkan
+Publish Selected Model to Roblox	Terbitkan Model Terpilih ke Roblox
+Publish or open a Roblox experience to configure Paid Access and Private Servers.	Terbitkan atau buka pengalaman Roblox untuk mengatur Akses Berbayar dan Server Privat.
+Publish to Roblox to Collaborate	Terbitkan ke Roblox untuk Berkolaborasi
+Publish to Roblox…	Terbitkan ke Roblox…
+Published to Roblox	Diterbitkan ke Roblox
+Published!	Diterbitkan!
+Puffiness:	Kegembungan:
+Range/Size:	Jangkauan/Ukuran:
+Rate/Val:	Laju/Nilai:
+Re-check network connection now	Periksa ulang koneksi jaringan sekarang
+Re-download and reload this plugin	Unduh ulang dan muat ulang plugin ini
+Read more	Selengkapnya
+Ready	Siap
+Recent	Terbaru
+Recent projects	Proyek terbaru
+Recover Changes	Pulihkan Perubahan
+Recover Project…	Pulihkan Proyek…
+Redo	Ulangi
+Redo (Ctrl+Y)	Ulangi (Ctrl+Y)
+Redo animation edit (Ctrl+Y / Ctrl+Shift+Z)	Ulangi edit animasi (Ctrl+Y / Ctrl+Shift+Z)
+Refresh	Segarkan
+Regenerate	Buat Ulang
+Reinstall / Repair	Pasang Ulang / Perbaiki
+Reinstall Plugin	Pasang Ulang Plugin
+Relative To	Relatif Terhadap
+Relay & Server	Relay & Server
+Relay URL	URL Relay
+Release Notes	Catatan Rilis
+Reload	Muat Ulang
+Reload Plugin	Muat Ulang Plugin
+Remove	Hapus
+Remove from Folder	Keluarkan dari Folder
+Remove from Recent (the cached copy stays)	Hapus dari Terbaru (salinan cache tetap ada)
+Rename group	Ganti nama grup
+Rename...	Ganti nama...
+Render Target	Target Render
+Repair	Perbaiki
+Replace	Ganti
+Replace All	Ganti Semua
+Replace all matches across matching scripts	Ganti semua hasil di skrip yang cocok
+Replace all matches in this script	Ganti semua hasil di skrip ini
+Replace current match	Ganti hasil saat ini
+Replace matches on this line	Ganti hasil di baris ini
+Replace place file…	Ganti file place…
+Replace with…	Ganti dengan…
+Replaces StarterPlayer.StarterCharacter; Play spawns it instead of the avatar.	Menggantikan StarterPlayer.StarterCharacter; Play memunculkannya sebagai ganti avatar.
+Report Item	Laporkan Item
+Required	Wajib
+Reset	Reset
+Reset All	Reset Semua
+Reset All Settings	Reset Semua Pengaturan
+Reset Joint	Reset Sambungan
+Reset Pose	Reset Pose
+Reset Settings	Reset Pengaturan
+Reset axis to 0	Reset sumbu ke 0
+Reset every Studio setting to its default?	Reset semua pengaturan Studio ke bawaan?
+Reset failed edits and attempt to re-synchronize them with the server	Reset edit yang gagal dan coba sinkron ulang dengan server
+Reset filters	Reset filter
+Restart Now	Mulai Ulang Sekarang
+Restore	Pulihkan
+Restore Defaults	Pulihkan Bawaan
+Restore local plugins from Download/Rustudio/Plugins/	Pulihkan plugin lokal dari Download/Rustudio/Plugins/
+Result	Hasil
+Retry	Coba Lagi
+Retry Download	Coba Unduh Lagi
+Retry Now	Coba Lagi Sekarang
+Retry Team Create	Coba Team Create Lagi
+Retry Upload	Coba Unggah Lagi
+Retry loading groups	Coba muat grup lagi
+Return to STUDIO MOBILE GUI (Esc)	Kembali ke GUI STUDIO MOBILE (Esc)
+Revert	Kembalikan
+Revert & Publish	Kembalikan & Terbitkan
+Revert place version?	Kembalikan versi place?
+Rig	Rig
+Rig Joints (Motor6D / Bone)	Sambungan Rig (Motor6D / Bone)
+Right-side look sensitivity	Sensitivitas lihat sisi kanan
+Roblox API Access	Akses API Roblox
+Roblox Model	Model Roblox
+Roblox Places	Place Roblox
+Roblox Plugin	Plugin Roblox
+Roblox account…	Akun Roblox…
+Roblox is still starting a cold Team Create server (this can take 25–60s). You can keep waiting or open a local copy.	Roblox masih menyalakan server Team Create dari kondisi dingin (bisa 25–60 detik). Anda bisa menunggu atau membuka salinan lokal.
+Roblox model	Model Roblox
+Roblox place	Place Roblox
+Roblox place or model	Place atau model Roblox
+Rojo / Argon project	Proyek Rojo / Argon
+Rotates the local Bearer token and re-syncs the active relay	Mengganti token Bearer lokal dan menyinkronkan ulang relay aktif
+Rotation (deg)	Rotasi (derajat)
+Run	Jalankan
+Run Luau Script	Jalankan Skrip Luau
+Run Now	Jalankan Sekarang
+Run UGC Validation	Jalankan Validasi UGC
+Run claude mcp add	Jalankan claude mcp add
+STUDIO MOBILE Custom GPT	Custom GPT STUDIO MOBILE
+STUDIO MOBILE XML Theme	Tema XML STUDIO MOBILE
+STUDIO MOBILE will use its built-in Animation Editor & Avatar tools for now. Connect to the internet and tap Retry to download the official plugins.	STUDIO MOBILE sementara memakai Editor Animasi & alat Avatar bawaan. Sambungkan ke internet dan ketuk Coba Lagi untuk mengunduh plugin resmi.
+STUDIO MOBILE could not download Roblox Studio's built-in assets (default character, player scripts, fonts, and textures) over the network.	STUDIO MOBILE tidak bisa mengunduh aset bawaan Roblox Studio (karakter bawaan, skrip pemain, font, dan tekstur) lewat jaringan.
+Save	Simpan
+Save / Export	Simpan / Ekspor
+Save As	Simpan Sebagai
+Save As…	Simpan Sebagai…
+Save and reload project	Simpan dan muat ulang proyek
+Save first	Simpan dulu
+Save or export active animation clip	Simpan atau ekspor klip animasi aktif
+Save script edits back to Edit mode (Ctrl+S)	Simpan edit skrip kembali ke mode Edit (Ctrl+S)
+Save to Edit	Simpan ke Edit
+Save to File As…	Simpan ke File Sebagai…
+Save your version on top of theirs	Simpan versi Anda di atas versi mereka
+Saved directly to Workspace and StarterPlayer with undo support.	Disimpan langsung ke Workspace dan StarterPlayer dengan dukungan urungkan.
+Saved with the place (StarterPlayer.GameSettingsAvatar), so Play uses it here and in Roblox.	Disimpan bersama place (StarterPlayer.GameSettingsAvatar), sehingga Play memakainya di sini dan di Roblox.
+Saving...	Menyimpan...
+Scale	Skala
+Scale:	Skala:
+Scope:	Cakupan:
+Script Injection	Injeksi Skrip
+Scripts	Skrip
+Search	Cari
+Search Actions	Cari Aksi
+Search Roblox assets...	Cari aset Roblox...
+Search accessories or paste Asset ID…	Cari aksesori atau tempel ID Aset…
+Search by Creator	Cari berdasarkan Kreator
+Search class…	Cari kelas…
+Search experiences	Cari pengalaman
+Search instances...	Cari instance...
+Search object	Cari objek
+Search or paste Asset ID...	Cari atau tempel ID Aset...
+Search settings...	Cari pengaturan...
+Search the Creator Store	Cari di Creator Store
+Searching Roblox...	Mencari di Roblox...
+See what's possible on Roblox in popular genres with our ready-made experiences, or start from scratch.	Lihat apa yang bisa dibuat di Roblox pada genre populer dengan pengalaman siap pakai, atau mulai dari nol.
+Select	Pilih
+Select 2 or more Parts or Models to align.	Pilih 2 Part atau Model atau lebih untuk diratakan.
+Select All	Pilih Semua
+Select Parts	Pilih Part
+Select a GuiObject to apply presets.	Pilih GuiObject untuk menerapkan preset.
+Select a Rig, Part, MeshPart, or Model and a Clip to animate.	Pilih Rig, Part, MeshPart, atau Model dan satu Klip untuk dianimasikan.
+Select a joint to inspect and edit its animation curves.	Pilih sambungan untuk memeriksa dan mengedit kurva animasinya.
+Select all	Pilih semua
+Select an asset to view its details.	Pilih aset untuk melihat detailnya.
+Select or spawn a character rig first.	Pilih atau munculkan rig karakter dulu.
+Selector:	Selektor:
+Send Backward (ZIndex -1)	Kirim ke Belakang (ZIndex -1)
+Serializing .rbxm and uploading to Roblox Cloud...	Menserialisasi .rbxm dan mengunggah ke Roblox Cloud...
+Server	Server
+Server Authority is active for this playtest	Server Authority aktif untuk uji coba ini
+Service	Layanan
+Set thumbnail…	Atur thumbnail…
+Short teaser	Cuplikan singkat
+Show all (Luau settings())	Tampilkan semua (Luau settings())
+Show in Plugins Folder	Tampilkan di Folder Plugin
+Shows a code to confirm on roblox.com, in the browser you're signed in to	Menampilkan kode untuk dikonfirmasi di roblox.com, di browser tempat Anda masuk
+Shut Off (Unload)	Matikan (Bongkar)
+Sign In	Masuk
+Sign In with Browser	Masuk dengan Browser
+Sign in	Masuk
+Sign in (top right) to see outfits, friends and other players.	Masuk (kanan atas) untuk melihat outfit, teman, dan pemain lain.
+Sign in to Roblox first to upload assets.	Masuk ke Roblox dulu untuk mengunggah aset.
+Sign in to choose a destination on Roblox.	Masuk untuk memilih tujuan di Roblox.
+Sign in to upload to Roblox.	Masuk untuk mengunggah ke Roblox.
+Sign in to use the Toolbox	Masuk untuk memakai Toolbox
+Sign in to view groups	Masuk untuk melihat grup
+Sign in to your Roblox account first to manage Team Create and invite collaborators.	Masuk ke akun Roblox dulu untuk mengelola Team Create dan mengundang kolaborator.
+Sign in…	Masuk…
+Simulation State	Status Simulasi
+Size	Ukuran
+Skip	Lewati
+Snap moves to the grid	Snap gerakan ke grid
+Snap rotation	Snap rotasi
+Snap the dragged selection's edges and centre to the target's (Shift+C)	Snap tepi dan pusat pilihan yang diseret ke target (Shift+C)
+Solid Modeling	Pemodelan Solid
+Some services (Workspace or StarterPlayer) are missing from this place.	Beberapa layanan (Workspace atau StarterPlayer) tidak ada di place ini.
+Someone saved this place since you opened it	Seseorang menyimpan place ini sejak Anda membukanya
+Sort By	Urutkan Berdasarkan
+Source	Sumber
+Source Language	Bahasa Sumber
+Stable HTTPS endpoint & 100-char Connect Code for Claude and ChatGPT.	Endpoint HTTPS stabil & Kode Sambung 100 karakter untuk Claude dan ChatGPT.
+Start (UTC)	Mulai (UTC)
+Status	Status
+Stiffness	Kekakuan
+Stiffness:	Kekakuan:
+Still receiving place data from Roblox; large places can take a minute, or you can open a local copy.	Masih menerima data place dari Roblox; place besar bisa makan waktu semenit, atau Anda bisa membuka salinan lokal.
+Stop	Berhenti
+Stop (Shift+F5)	Berhenti (Shift+F5)
+Stop Play mode to change Avatar Type.	Hentikan mode Play untuk mengubah Tipe Avatar.
+Stop Play to align objects.	Hentikan Play untuk meratakan objek.
+Stop Play to edit collision groups on the Edit DataModel.	Hentikan Play untuk mengedit grup tabrakan di DataModel Edit.
+Stop Play to insert instances into the Edit DataModel.	Hentikan Play untuk menyisipkan instance ke DataModel Edit.
+Stop syncing; the place keeps what it has	Hentikan sinkron; place mempertahankan isinya
+Strands	Helai
+Studio Access to API Services requires a place opened from or published to Roblox.	Akses Studio ke Layanan API butuh place yang dibuka dari atau diterbitkan ke Roblox.
+Studio Settings (Graphics API, Quality, UI Scale)	Pengaturan Studio (API Grafis, Kualitas, Skala UI)
+Subplace name	Nama subplace
+Subtitle	Subjudul
+Suggested	Disarankan
+Switch between built-in palettes or import your own custom XML theme.	Pilih palet bawaan atau impor tema XML kustom Anda sendiri.
+Synced	Tersinkron
+Synced to files:	Disinkron ke file:
+System Picker	Pemilih Sistem
+Tab	Tab
+Tap a joint in the Dope Sheet or 3D viewport to edit its pose.	Ketuk sambungan di Dope Sheet atau viewport 3D untuk mengedit posenya.
+Tap to toggle ruler between Frames and Seconds	Ketuk untuk beralih penggaris antara Frame dan Detik
+Target:	Target:
+Team Create	Team Create
+Team Create Drafts	Draf Team Create
+Team Create is on for this experience. Reopen the live session to merge current changes.	Team Create aktif untuk pengalaman ini. Buka kembali sesi live untuk menggabungkan perubahan terkini.
+Team Create requires a published Roblox experience. Publish this place first, then turn on Team Create and invite teammates.	Team Create membutuhkan pengalaman Roblox yang sudah diterbitkan. Terbitkan place ini dulu, lalu aktifkan Team Create dan undang rekan tim.
+Team Create server is stuck or unreachable.	Server Team Create macet atau tidak terjangkau.
+Teleport Camera to Selection (F)	Pindahkan Kamera ke Pilihan (F)
+Text files	File teks
+The destination was created. Select Retry to upload to this place.	Tujuan sudah dibuat. Pilih Coba Lagi untuk mengunggah ke place ini.
+The plugin is published private, not for sale.	Plugin diterbitkan privat, tidak dijual.
+The server's DataModel: Scripts, ServerStorage, physics	DataModel server: Skrip, ServerStorage, fisika
+Themes	Tema
+There's no download for this platform yet.	Belum ada unduhan untuk platform ini.
+This copy was built from source. Update it with:	Salinan ini dibuat dari sumber. Perbarui dengan:
+This is a local copy	Ini adalah salinan lokal
+This place has no StarterPlayer.	Place ini tidak punya StarterPlayer.
+This place isn't on Roblox: it was opened from a file or made here.	Place ini tidak ada di Roblox: dibuka dari file atau dibuat di sini.
+This place was opened from its project folder, so the files are the truth: edits sync both ways and Ctrl+S writes them. File Sync isn't needed.	Place ini dibuka dari folder proyeknya, jadi file adalah sumber kebenaran: edit disinkron dua arah dan Ctrl+S menulisnya. Sinkron File tidak diperlukan.
+This place was opened from its project folder: the files are the truth, edits sync both ways and Ctrl+S writes them. Nothing to attach.	Place ini dibuka dari folder proyeknya: file adalah sumber kebenaran, edit disinkron dua arah dan Ctrl+S menulisnya. Tidak ada yang perlu dipasang.
+This plugin was moderated.	Plugin ini dimoderasi.
+This script is not in the DataModel being shown (it may belong to the edit copy while playing).	Skrip ini tidak ada di DataModel yang ditampilkan (mungkin milik salinan edit saat bermain).
+Tile Size	Ukuran Ubin
+Tip: Personal games require Roblox Friends for Edit access (anyone can be invited for Play).	Tips: Game pribadi memerlukan Teman Roblox untuk akses Edit (siapa pun bisa diundang untuk Play).
+Title	Judul
+Toggle Camera & VFX animation tracks	Tampilkan/sembunyikan track animasi Kamera & VFX
+Toggle Pose Inspector drawer	Tampilkan/sembunyikan laci Pemeriksa Pose
+Toggle Replace (Ctrl+H)	Tampilkan/sembunyikan Ganti (Ctrl+H)
+Toggle live Team Create diagnostic log	Tampilkan/sembunyikan log diagnostik Team Create live
+Toggle multi-select mode (tap rows to add/remove from selection)	Mode pilih banyak (ketuk baris untuk menambah/menghapus dari pilihan)
+Tool Permissions	Izin Alat
+Tool calls from Claude, ChatGPT, or CLI clients will appear here in real time.	Panggilan alat dari Claude, ChatGPT, atau klien CLI muncul di sini secara real time.
+Transp	Transp
+Tried before the defaults, top first. Pattern matches the file name or its path in the project.	Dicoba sebelum bawaan, dari atas. Pola mencocokkan nama file atau path-nya di proyek.
+Try different keywords or remove filters.	Coba kata kunci lain atau hapus filter.
+Type Roblox username or User ID…	Ketik username Roblox atau User ID…
+Undo	Urungkan
+Undo (Ctrl+Z)	Urungkan (Ctrl+Z)
+Undo Stack	Tumpukan Urungkan
+Undo animation edit (Ctrl+Z)	Urungkan edit animasi (Ctrl+Z)
+Undo/Redo is paused while Play is active.	Urungkan/Ulangi dijeda saat Play aktif.
+Uninstall	Copot
+Unlock	Buka Kunci
+Update all	Perbarui semua
+Updates StarterPlayer.GameSettingsAvatar locally and syncs universeAvatarType on Roblox.	Memperbarui StarterPlayer.GameSettingsAvatar secara lokal dan menyinkronkan universeAvatarType di Roblox.
+Upload & Apply	Unggah & Terapkan
+Upload Again	Unggah Lagi
+Uploading...	Mengunggah...
+Uploading…	Mengunggah…
+Use	Pakai
+Use Built-In (Offline)	Pakai Bawaan (Offline)
+Use Selected	Pakai yang Dipilih
+Use as StarterCharacter	Pakai sebagai StarterCharacter
+Use file's	Pakai milik file
+Use server version	Pakai versi server
+VFX Track	Track VFX
+Value (opt)	Nilai (opsional)
+Version number:	Nomor versi:
+Versions…	Versi…
+View	Tampilan
+View Details	Lihat Detail
+View details	Lihat detail
+View in Browser	Lihat di Browser
+View on GitHub	Lihat di GitHub
+Waiting for Android System Picker…	Menunggu Pemilih Sistem Android…
+Warn	Peringatan
+Wavefront OBJ	Wavefront OBJ
+Wind / Sway	Angin / Goyang
+Without a token, any program on this device can control STUDIO MOBILE.	Tanpa token, program apa pun di perangkat ini bisa mengendalikan STUDIO MOBILE.
+World & Character Defaults	Bawaan Dunia & Karakter
+Write it now	Tulis sekarang
+Write this place out as a new project folder and attach it	Tulis place ini sebagai folder proyek baru dan pasang
+XML File	File XML
+You are not signed in to a Roblox account. Sign in first to publish.	Anda belum masuk ke akun Roblox. Masuk dulu untuk menerbitkan.
+You aren't in a group that can create assets.	Anda tidak berada di grup yang dapat membuat aset.
+You don't have any plugins installed.	Anda belum memasang plugin apa pun.
+Your Roblox session may have expired or this account lacks Team Create edit access. Try signing in again, or use Open Local Copy.	Sesi Roblox Anda mungkin kedaluwarsa atau akun ini tidak punya akses edit Team Create. Coba masuk lagi, atau pakai Buka Salinan Lokal.
+Your place changes were published, but the experience's live R6/R15 avatar setting on Roblox may still reflect the previous value.	Perubahan place Anda sudah diterbitkan, tetapi pengaturan avatar R6/R15 live di Roblox mungkin masih memakai nilai sebelumnya.
+e.g. Summer Update Live!	mis. Summer Update Live!
+no syntax errors	tidak ada error sintaks
+roblox.com/games/… or a place ID	roblox.com/games/… atau ID place
+wants to run	ingin menjalankan
+Add Roblox's Animate and Health scripts, with the outfit's animation packs (R15)	Tambahkan skrip Animate dan Health Roblox, beserta paket animasi outfit (R15)
+Allow HTTP Requests (HttpService.HttpEnabled)	Izinkan Permintaan HTTP (HttpService.HttpEnabled)
+Allow Third Party Sales (Workspace.AllowThirdPartySales)	Izinkan Penjualan Pihak Ketiga (Workspace.AllowThirdPartySales)
+Anchor the HumanoidRootPart so the rig stays put (Studio's rigs)	Jangkarkan HumanoidRootPart agar rig tetap di tempat (rig Studio)
+Back up local plugins to Download/Rustudio/Plugins/	Cadangkan plugin lokal ke Download/Rustudio/Plugins/
+By allowing HTTP requests, 3rd party developers are able to gather information on your machine. These might be harmless (such as crash logs) or malicious (such as gathering information on your game's scripts). Disabling HTTP requests might result in a non-working plugin.	Dengan mengizinkan permintaan HTTP, pengembang pihak ketiga dapat mengumpulkan informasi dari perangkat Anda. Ini bisa tidak berbahaya (misalnya log crash) atau berbahaya (misalnya mengambil skrip game Anda). Menonaktifkan permintaan HTTP dapat membuat plugin tidak berfungsi.
+Content Type: Development Item	Jenis Konten: Item Pengembangan
+Controls studioAccessToApisAllowed and permissions (IsThirdPartyPurchaseAllowed / IsThirdPartyTeleportAllowed) on Roblox.	Mengatur studioAccessToApisAllowed dan izin (IsThirdPartyPurchaseAllowed / IsThirdPartyTeleportAllowed) di Roblox.
+Copies the local and installed plugins (and their settings) of a Roblox Studio install into STUDIO MOBILE. Studio's files are only read.	Menyalin plugin lokal dan terpasang (beserta pengaturannya) dari instalasi Roblox Studio ke STUDIO MOBILE. File Studio hanya dibaca.
+Enable LoadString (ServerScriptService.LoadStringEnabled)	Aktifkan LoadString (ServerScriptService.LoadStringEnabled)
+Jump Height (CharacterJumpHeight)	Tinggi Lompatan (CharacterJumpHeight)
+Jump Power (CharacterJumpPower)	Kekuatan Lompatan (CharacterJumpPower)
+Keyframe Enabled, Rate/Brightness & Range/Size at playhead	Keyframe Aktif, Laju/Kecerahan & Jangkauan/Ukuran di playhead
+Max Slope Angle (CharacterMaxSlopeAngle)	Sudut Lereng Maks (CharacterMaxSlopeAngle)
+No effect in STUDIO MOBILE yet (scripts can still read it through settings())	Belum berpengaruh di STUDIO MOBILE (skrip tetap bisa membacanya lewat settings())
+Saved to rustudio.toml, and the shared keys (syncRules, ignore globs, emitLegacyScripts) into the project file so Rojo / Argon use them too.	Disimpan ke rustudio.toml, dan kunci bersama (syncRules, ignore globs, emitLegacyScripts) ke file proyek agar Rojo / Argon juga memakainya.
+Walk Speed (CharacterWalkSpeed)	Kecepatan Jalan (CharacterWalkSpeed)
+Writes this place as a Rojo / Argon project folder: scripts become files, the rest stays in a place file beside the project.	Menulis place ini sebagai folder proyek Rojo / Argon: skrip menjadi file, sisanya tetap dalam file place di samping proyek.
+asset id (empty: new plugin)	id aset (kosong: plugin baru)
+claude mcp add (Local stdio bridge)	claude mcp add (Jembatan stdio lokal)
+Forward X	Maju X
+Forward Y	Maju Y
+Forward Z	Maju Z
+6-DOF Perlin procedural camera shake with 10 presets, envelopes, live RenderStepped preview, RuANIMATOR track baking & runtime ModuleScript export.	Getaran kamera prosedural Perlin 6-DOF dengan 10 preset, envelope, pratinjau RenderStepped langsung, bake track RuANIMATOR & ekspor ModuleScript runtime.
+Connect	Hubungkan
+Settings	Pengaturan
+Activity	Aktivitas
+Diagnostics	Diagnostik
+Tools	Alat
+Testing…	Menguji…
+Test Connection	Tes Koneksi
+Refresh Tools	Segarkan Alat
+Restart Server	Mulai Ulang Server
+Stop Server	Hentikan Server
+Start Server	Jalankan Server
+Copy URL	Salin URL
+Copy Token	Salin Token
+Last checked	Terakhir diperiksa
+Requests	Permintaan
+Last latency	Latensi terakhir
+tools	alat
+allowed	diizinkan
+blocked	diblokir
+changes	mengubah
+read	baca
+change the place; the rest only read	mengubah place; sisanya hanya membaca
+Turn a group off in Settings and its tools are refused. Tools that change the place ask first unless you allowed them.	Matikan satu grup di Pengaturan dan alatnya ditolak. Alat yang mengubah place bertanya dulu kecuali sudah Anda izinkan.
+No relay set	Relay belum diatur
+Local server	Server lokal
+Authentication	Autentikasi
+Tools discovery	Penemuan alat
+Relay server	Server relay
+Phone to relay link	Tautan ponsel ke relay
+AI client path	Jalur klien AI
+Direct tunnel	Terowongan langsung
+The MCP server is off.	Server MCP mati.
+No relay URL is set.	URL relay belum diatur.
+Public access is off. Turn it on in Connect.	Akses publik mati. Nyalakan di Hubungkan.
+Connecting…	Menghubungkan…
+Skipped: the local server did not answer.	Dilewati: server lokal tidak menjawab.
+Skipped: the phone is not connected to the relay.	Dilewati: ponsel tidak terhubung ke relay.
+The token requirement is off: any program on this device can call the tools.	Syarat token mati: program apa pun di perangkat ini bisa memanggil alat.
+Read the place	Baca place
+Edit the place	Edit place
+Play and input	Play dan input
+Open and save places	Buka dan simpan place
+Live Team Create writes	Penulisan Team Create live
+Relay is live	Relay aktif
+Relay URL (your own server)	URL relay (server milik Anda)

@@ -492,7 +492,7 @@ pub use self::{
     ui_stack::*,
     viewport::*,
     widget_rect::{InteractOptions, WidgetRect, WidgetRects},
-    widget_text::{RichText, WidgetText},
+    widget_text::{RichText, WidgetText, set_text_translator},
     widgets::*,
 };
 
