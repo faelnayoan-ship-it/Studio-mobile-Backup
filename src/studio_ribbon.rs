@@ -26,7 +26,7 @@ pub fn ribbon_button(ui: &mut egui::Ui, icon: &str, label: &str, active: bool, e
     let pal = theme::current();
     let font = egui::FontId::proportional(11.5);
     let col = if !enabled { pal.text_dim } else { pal.text };
-    let galley = ui.painter().layout_no_wrap(label.to_owned(), font, col);
+    let galley = ui.painter().layout_no_wrap(crate::i18n::tr(label).to_owned(), font, col);
     let gsz = galley.size();
     let w = (gsz.x + 10.0).max(48.0);
     let sense = if enabled { Sense::click() } else { Sense::hover() };

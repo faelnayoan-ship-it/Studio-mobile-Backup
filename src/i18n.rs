@@ -154,6 +154,103 @@ fn rebrand(text: &str) -> std::borrow::Cow<'_, str> {
     std::borrow::Cow::Owned(out)
 }
 
+/// Entries whose English side contains `{}` are patterns: each `{}` stands for
+/// any text (a number, a name) that is copied into the Indonesian side.
+struct Pattern {
+    pieces: Vec<&'static str>,
+    template: &'static str,
+}
+
+fn patterns() -> &'static Vec<Pattern> {
+    static P: std::sync::OnceLock<Vec<Pattern>> = std::sync::OnceLock::new();
+    P.get_or_init(|| {
+        include_str!("i18n_id.tsv")
+            .lines()
+            .filter_map(|l| l.split_once('\t'))
+            .filter(|(en, _)| en.contains("{}"))
+            .map(|(en, id)| Pattern { pieces: en.split("{}").collect(), template: id })
+            .collect()
+    })
+}
+
+fn match_pattern(text: &str) -> Option<String> {
+    'next: for p in patterns() {
+        let first = p.pieces[0];
+        let last = p.pieces[p.pieces.len() - 1];
+        if !text.starts_with(first) || text.len() < first.len() + last.len() || !text.ends_with(last) {
+            continue;
+        }
+        let end = text.len() - last.len();
+        let mut at = first.len();
+        let mut caps: Vec<&str> = Vec::new();
+        for mid in &p.pieces[1..p.pieces.len() - 1] {
+            let Some(i) = text[at..end].find(mid) else { continue 'next };
+            caps.push(&text[at..at + i]);
+            at += i + mid.len();
+        }
+        caps.push(&text[at..end]);
+        let mut out = String::new();
+        let mut it = caps.into_iter();
+        for (n, part) in p.template.split("{}").enumerate() {
+            if n > 0 {
+                out.push_str(it.next().unwrap_or(""));
+            }
+            out.push_str(part);
+        }
+        return Some(out);
+    }
+    None
+}
+
+/// Interface text with no translation, collected while the app runs in
+/// Indonesian so the gaps can be filled. Digits are folded into `{}`.
+/// Written to `untranslated-text.txt` in the app's data folder.
+fn record_missing(text: &str) {
+    use std::cell::RefCell;
+    thread_local! { static SEEN: RefCell<std::collections::HashSet<String>> = RefCell::new(Default::default()); }
+    let fresh = SEEN.with(|s| s.borrow_mut().insert(text.to_string()));
+    if !fresh || text.len() > 200 || text.chars().filter(|c| c.is_ascii_alphabetic()).count() < 3 {
+        return;
+    }
+    static SET: std::sync::Mutex<(std::collections::BTreeSet<String>, Option<std::time::Instant>, bool)> =
+        std::sync::Mutex::new((std::collections::BTreeSet::new(), None, false));
+    let mut folded = String::new();
+    let mut in_digits = false;
+    for c in text.chars() {
+        if c.is_ascii_digit() {
+            if !in_digits {
+                folded.push_str("{}");
+            }
+            in_digits = true;
+        } else {
+            in_digits = false;
+            folded.push(c);
+        }
+    }
+    {
+        let Ok(mut g) = SET.lock() else { return };
+        if g.0.len() < 8000 && g.0.insert(folded) {
+            g.2 = true;
+        }
+    }
+    // One small thread writes the file a few seconds after the list changed.
+    static FLUSHER: std::sync::Once = std::sync::Once::new();
+    FLUSHER.call_once(|| {
+        let _ = std::thread::Builder::new().name("i18n-missing".into()).spawn(|| loop {
+            std::thread::sleep(std::time::Duration::from_secs(3));
+            let body = {
+                let Ok(mut g) = SET.lock() else { return };
+                if !g.2 {
+                    continue;
+                }
+                g.2 = false;
+                g.0.iter().map(|l| format!("{l}\n")).collect::<String>()
+            };
+            let _ = std::fs::write(rustudio_core::paths::data().join("untranslated-text.txt"), body);
+        });
+    });
+}
+
 /// Used by the UI toolkit for label, button and menu text. `None` = leave as is.
 /// Never called for text boxes, so what people type (and scripts) stays untouched.
 pub fn translate_widget_text(text: &str) -> Option<String> {
@@ -185,6 +282,12 @@ pub fn translate_widget_text(text: &str) -> Option<String> {
     } else {
         None
     };
+    if found.is_none() && id {
+        if let Some(t) = match_pattern(&branded) {
+            return Some(format!("{lead}{t}{trail}"));
+        }
+        record_missing(&branded);
+    }
     let body: &str = found.unwrap_or(&branded);
     if body == trimmed {
         return None;

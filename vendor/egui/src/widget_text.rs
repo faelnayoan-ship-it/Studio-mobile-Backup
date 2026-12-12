@@ -11,7 +11,7 @@ pub fn set_text_translator(f: fn(&str) -> Option<String>) {
     let _ = TEXT_TRANSLATOR.set(f);
 }
 
-fn translated(text: String) -> String {
+pub(crate) fn translated(text: String) -> String {
     match TEXT_TRANSLATOR.get() {
         Some(f) => f(&text).unwrap_or(text),
         None => text,

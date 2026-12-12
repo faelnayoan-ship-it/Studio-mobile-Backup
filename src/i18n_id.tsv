@@ -920,3 +920,37 @@ Hide	Sembunyikan
 Start Tunnel	Mulai Terowongan
 Stop Tunnel	Hentikan Terowongan
 In Claude (iOS, Android, or claude.ai), open Settings -> Connectors -> Add custom connector and enter:	Di Claude (iOS, Android, atau claude.ai), buka Pengaturan -> Konektor -> Tambah konektor kustom, lalu isi:
+{} phone(s) connected.	{} ponsel terhubung.
+{} tools listed.	{} alat terdaftar.
+Connected. {} request(s) answered, {} failed{}.	Terhubung. {} permintaan dijawab, {} gagal{}.
+All Contexts	Semua Konteks
+All Messages	Semua Pesan
+Anchor	Jangkar
+Assets	Aset
+Character	Karakter
+Geometric	Geometris
+Help	Bantuan
+Lock	Kunci
+Move	Pindah
+Rotate	Putar
+Transform	Transformasi
+Window	Jendela
+Multi	Multi
+Filter Properties (Ctrl+Shift+P)	Saring Properti (Ctrl+Shift+P)
+Move tool	Alat Pindah
+Select tool	Alat Pilih
+Scale tool	Alat Skala
+Rotate tool	Alat Putar
+Snap off	Snap mati
+Snap on	Snap nyala
+No Attribute has been added yet	Belum ada Atribut
+No Tags have been added yet	Belum ada Tag
+Untitled place - STUDIO MOBILE	Place tanpa judul - STUDIO MOBILE
+Camera {}, {}, {}	Kamera {}, {}, {}
+{} parts	{} part
+{} selected	{} dipilih
+Show your friends what you're building in STUDIO MOBILE on your Discord profile (e.g. "Editing Baseplate"). You can change this anytime in Studio Settings → Interface.	Tunjukkan ke teman Anda apa yang sedang Anda buat di STUDIO MOBILE lewat profil Discord (mis. "Editing Baseplate"). Bisa diubah kapan saja di Pengaturan Studio → Antarmuka.
+Part	Part
+Terrain	Medan
+Material	Material
+Toolbox	Kotak Alat

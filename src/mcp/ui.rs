@@ -307,29 +307,30 @@ impl Editor {
             return;
         }
         let mut open = true;
-        let at = self
-            .ui_rects
-            .get("mcp.button")
-            .map(|r| egui::pos2(r.max.x + 120.0, r.max.y + 6.0))
-            .unwrap_or(egui::pos2(ctx.content_rect().right() - 12.0, 60.0));
-        let at = egui::pos2(at.x.min(ctx.content_rect().right() - 8.0), at.y);
-        let max_w = (ctx.content_rect().width() - 16.0).clamp(300.0, 600.0);
-        let max_h = (ctx.content_rect().height() - 68.0).clamp(260.0, 780.0);
+        let screen = ctx.content_rect();
+        // Always fits the screen and stays inside it, whatever the size the
+        // window had before (rotation, keyboard, split screen).
+        let w = (screen.width() - 16.0).clamp(280.0, 600.0);
+        let h = (screen.height() - 64.0).clamp(240.0, 780.0);
+        let pos = egui::pos2((screen.right() - w - 8.0).max(screen.left() + 4.0), screen.top() + 52.0);
+        // The remembered size is per screen shape, so a window left small in
+        // one orientation never carries over to another.
+        let shape = ((screen.width() / 100.0) as i32, (screen.height() / 100.0) as i32);
+        let id = egui::Id::new(("mcp_panel", shape));
         egui::Window::new(crate::i18n::tr("STUDIO MOBILE MCP"))
-            .id(egui::Id::new("mcp_panel"))
+            .id(id)
             .order(egui::Order::Foreground)
             .open(&mut open)
-            .pivot(egui::Align2::RIGHT_TOP)
-            .default_pos(at)
-            .default_width(max_w)
-            .default_height(max_h)
-            .max_width(max_w)
-            .max_height(max_h)
+            .default_pos(pos)
+            .default_size([w, h])
+            .min_size([w.min(320.0), h.min(300.0)])
+            .max_size([w, h])
+            .constrain_to(screen)
             .resizable(true)
             .collapsible(false)
             .show(ctx, |ui| self.mcp_panel(ui));
         self.mcp.panel_open = open;
-        if let Some(r) = ctx.memory(|m| m.area_rect(egui::Id::new("mcp_panel"))) {
+        if let Some(r) = ctx.memory(|m| m.area_rect(id)) {
             self.ui_rects.insert("mcp.panel", r);
         }
     }
