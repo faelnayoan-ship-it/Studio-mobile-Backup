@@ -16,7 +16,12 @@ pub const DEFAULT_PORT: u16 = 44755;
 /// window listens there).
 pub const PORT_TRIES: u16 = 20;
 /// Default public relay base URL used for permanent MCP links and ChatGPT Connect Codes.
-pub const DEFAULT_RELAY_URL: &str = "https://rustudio-mcp.vercel.app";
+/// No relay is built in: STUDIO MOBILE does not depend on anyone else's server.
+/// The owner deploys `studio-mobile-mcp-server` and pastes its URL in the app.
+pub const DEFAULT_RELAY_URL: &str = "";
+/// A relay address older builds shipped with. It belonged to another developer,
+/// so a saved copy of it is dropped instead of being used.
+const LEGACY_RELAY_URL: &str = "https://rustudio-mcp.vercel.app";
 /// Exact character length of a generated permanent connect code (`rs_` + 97 alphanumeric chars).
 pub const CONNECT_CODE_LEN: usize = 100;
 /// Prefix for generated permanent connect codes.
@@ -228,18 +233,23 @@ impl McpSettings {
     }
 
     /// Returns the permanent MCP endpoint URL served by the configured relay.
+    /// Empty when no relay is configured. The token is part of the path so AI
+    /// apps that cannot send headers can still connect.
     pub fn permanent_mcp_url(&self) -> String {
         let base = normalize_relay_url(&self.relay_url);
-        format!("{}/api/mcp/{}", base.trim_end_matches('/'), self.connect_code)
+        if base.is_empty() {
+            return String::new();
+        }
+        format!("{}/mcp/{}/{}", base.trim_end_matches('/'), self.connect_code, self.token)
     }
 }
 
-/// Trims whitespace and trailing slashes from a relay URL, falling back to
-/// `DEFAULT_RELAY_URL` if empty.
+/// Trims whitespace and trailing slashes from a relay URL. Empty means "no
+/// relay"; the address of the old third party relay is treated as empty too.
 pub fn normalize_relay_url(raw: &str) -> String {
     let trimmed = raw.trim().trim_end_matches('/');
-    if trimmed.is_empty() {
-        DEFAULT_RELAY_URL.to_string()
+    if trimmed.eq_ignore_ascii_case(LEGACY_RELAY_URL) {
+        String::new()
     } else {
         trimmed.to_string()
     }
@@ -346,20 +356,19 @@ mod tests {
     #[test]
     fn permanent_mcp_url_formats_cleanly() {
         let mut s = McpSettings::load(None);
+        // No relay built in: nothing to show until the owner sets one.
+        assert_eq!(s.permanent_mcp_url(), "");
+        s.relay_url = "  https://my-relay.example.com///  ".into();
         assert_eq!(
             s.permanent_mcp_url(),
-            format!("{DEFAULT_RELAY_URL}/api/mcp/{}", s.connect_code)
-        );
-        s.relay_url = "  https://my-relay.vercel.app///  ".into();
-        assert_eq!(
-            s.permanent_mcp_url(),
-            format!("https://my-relay.vercel.app/api/mcp/{}", s.connect_code)
+            format!("https://my-relay.example.com/mcp/{}/{}", s.connect_code, s.token)
         );
         s.relay_url = "   ".into();
-        assert_eq!(
-            s.permanent_mcp_url(),
-            format!("{DEFAULT_RELAY_URL}/api/mcp/{}", s.connect_code)
-        );
+        assert_eq!(s.permanent_mcp_url(), "");
+        // The old developer's relay is never used.
+        s.relay_url = "https://rustudio-mcp.vercel.app/".into();
+        assert_eq!(normalize_relay_url(&s.relay_url), "");
+        assert_eq!(s.permanent_mcp_url(), "");
     }
 
     #[test]

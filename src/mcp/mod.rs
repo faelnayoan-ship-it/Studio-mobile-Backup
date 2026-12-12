@@ -23,10 +23,12 @@
 //! polled each frame until done.
 
 pub mod bridge;
+pub mod diag;
 pub mod eclipse;
 mod exec;
 mod exec_extra;
 pub mod project_apply;
+pub mod relay_link;
 pub mod server;
 pub mod sessions;
 pub mod settings;
@@ -168,6 +170,7 @@ pub struct Mcp {
     pub panel_open: bool,
     pub tunnel: Option<tunnel::PublicTunnel>,
     pub tab: ui::Tab,
+    pub diag: diag::Shared,
     pub output: OutputMirror,
     next_id: u64,
     /// The person allowed every call until the window closes.
@@ -198,6 +201,7 @@ impl Default for Mcp {
             panel_open: false,
             tunnel: None,
             tab: ui::Tab::Settings,
+            diag: Default::default(),
             output: OutputMirror::default(),
             next_id: 1,
             allow_all: false,
@@ -299,7 +303,14 @@ impl Mcp {
 
     /// Re-registers the active tunnel with the relay after `connect_code`,
     /// `relay_url`, or `token` changes.
-    pub fn sync_tunnel_relay(&self) {
+    pub fn sync_tunnel_relay(&mut self) {
+        // Moving between "relay" and "direct tunnel" needs a fresh tunnel.
+        let want_relay = !settings::normalize_relay_url(&self.settings.relay_url).is_empty();
+        if self.tunnel.as_ref().is_some_and(|t| t.is_relay() != want_relay) {
+            self.tunnel = None;
+            self.toggle_public_tunnel();
+            return;
+        }
         if let Some(t) = &self.tunnel {
             t.update_relay(
                 self.settings.relay_url.clone(),
