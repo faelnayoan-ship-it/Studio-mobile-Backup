@@ -900,3 +900,23 @@ Open and save places	Buka dan simpan place
 Live Team Create writes	Penulisan Team Create live
 Relay is live	Relay aktif
 Relay URL (your own server)	URL relay (server milik Anda)
+Direct Tunnel (temporary)	Terowongan Langsung (sementara)
+Temporary address: it changes whenever the tunnel restarts. Set a Relay URL in Settings for a permanent one.	Alamat sementara: berubah setiap terowongan dimulai ulang. Atur URL Relay di Pengaturan untuk alamat permanen.
+STUDIO MOBILE MCP	MCP STUDIO MOBILE
+Tunnel Connecting…	Terowongan Menghubungkan…
+Relay Live	Relay Aktif
+Relay Syncing…	Relay Menyinkronkan…
+Direct Tunnel Only	Hanya Terowongan Langsung
+Local Only	Hanya Lokal
+Turn On	Nyalakan
+Turn Off	Matikan
+Copy Permanent URL	Salin URL Permanen
+Copy Connect Code	Salin Kode Sambung
+Copy Direct URL	Salin URL Langsung
+Copy URL + Token	Salin URL + Token
+Copy Claude connector URL	Salin URL konektor Claude
+Show	Tampilkan
+Hide	Sembunyikan
+Start Tunnel	Mulai Terowongan
+Stop Tunnel	Hentikan Terowongan
+In Claude (iOS, Android, or claude.ai), open Settings -> Connectors -> Add custom connector and enter:	Di Claude (iOS, Android, atau claude.ai), buka Pengaturan -> Konektor -> Tambah konektor kustom, lalu isi:

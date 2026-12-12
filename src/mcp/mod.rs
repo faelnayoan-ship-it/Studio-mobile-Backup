@@ -341,7 +341,14 @@ impl Mcp {
     }
 
     pub fn clients(&self) -> Vec<server::ClientInfo> {
-        self.shared.lock().map(|s| s.connected()).unwrap_or_default()
+        // The app's own Diagnostics probes are not AI clients, so they are not counted.
+        self.shared
+            .lock()
+            .map(|s| s.connected())
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|c| !c.name.starts_with("studio-mobile-diagnostics"))
+            .collect()
     }
 
     /// Starts or stops listening to match the settings.

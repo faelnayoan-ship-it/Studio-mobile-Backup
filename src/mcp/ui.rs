@@ -108,6 +108,25 @@ fn mask_permanent_url(relay_url: &str, connect_code: &str) -> String {
     )
 }
 
+impl Editor {
+    /// The address an AI app should use, its masked form for display, and
+    /// whether it is only temporary. A relay gives a permanent one; without a
+    /// relay the direct tunnel's address is used when the tunnel is up.
+    fn mcp_client_url(&self, ts: &super::tunnel::TunnelState) -> (String, String, bool) {
+        let perm = self.mcp.settings.permanent_mcp_url();
+        if !perm.is_empty() {
+            let masked = mask_permanent_url(&self.mcp.settings.relay_url, &self.mcp.settings.connect_code);
+            return (perm, masked, false);
+        }
+        if let Some(p) = &ts.public_url {
+            let tok = &self.mcp.settings.token;
+            let masked = format!("{}/{}", p.trim_end_matches('/'), mask_secret(tok, 3));
+            return (connector_url(p, tok), masked, true);
+        }
+        (String::new(), crate::i18n::tr("No relay set").to_string(), false)
+    }
+}
+
 fn card_frame(t: &ThemePalette) -> egui::Frame {
     egui::Frame::new()
         .fill(t.card)
@@ -146,6 +165,15 @@ fn copy_button(
     text_to_copy: &str,
     primary: bool,
 ) -> bool {
+    if text_to_copy.is_empty() {
+        ui.add_enabled(
+            false,
+            egui::Button::new(RichText::new(label).size(12.0).strong())
+                .corner_radius(CornerRadius::same(6))
+                .min_size(Vec2::new(0.0, 26.0)),
+        );
+        return false;
+    }
     let id = egui::Id::new(("mcp_copied_at", key));
     let copied_at = ui.ctx().data(|d| d.get_temp::<Instant>(id));
     let recently_copied = copied_at.is_some_and(|at| at.elapsed() < COPY_FEEDBACK_DURATION);
@@ -287,7 +315,7 @@ impl Editor {
         let at = egui::pos2(at.x.min(ctx.content_rect().right() - 8.0), at.y);
         let max_w = (ctx.content_rect().width() - 16.0).clamp(300.0, 600.0);
         let max_h = (ctx.content_rect().height() - 68.0).clamp(260.0, 780.0);
-        egui::Window::new("MCP Studio Bridge")
+        egui::Window::new(crate::i18n::tr("STUDIO MOBILE MCP"))
             .id(egui::Id::new("mcp_panel"))
             .order(egui::Order::Foreground)
             .open(&mut open)
@@ -406,8 +434,12 @@ impl Editor {
                         status_pill(ui, "Relay Live", alpha_tint(GREEN, 30), GREEN);
                     } else if ts.relay_error.is_some() {
                         status_pill(ui, "Direct Tunnel Only", alpha_tint(t.warning, 30), t.warning);
-                    } else {
+                    } else if self.mcp.tunnel.as_ref().is_some_and(|x| x.is_relay()) {
                         status_pill(ui, "Relay Syncing…", alpha_tint(t.info, 30), t.info);
+                    } else if ts.public_url.is_some() {
+                        status_pill(ui, "Direct Tunnel (temporary)", alpha_tint(t.info, 30), t.info);
+                    } else {
+                        status_pill(ui, "No relay set", t.pill_bg, t.text_muted);
                     }
                 } else if port.is_some() {
                     status_pill(ui, "Local Only", t.pill_bg, t.text_muted);
@@ -481,8 +513,7 @@ impl Editor {
 
     fn mcp_permanent_link_hero_card(&mut self, ui: &mut egui::Ui, t: &ThemePalette) {
         let ts = self.mcp.tunnel_state();
-        let perm_url = self.mcp.settings.permanent_mcp_url();
-        let masked_url = mask_permanent_url(&self.mcp.settings.relay_url, &self.mcp.settings.connect_code);
+        let (perm_url, masked_url, temp_url) = self.mcp_client_url(&ts);
         let code = self.mcp.settings.connect_code.clone();
         let masked_code = format!("{} ({} chars)", mask_secret(&code, 5), code.len());
 
@@ -586,6 +617,13 @@ impl Editor {
                         .wrap(),
                 );
             });
+            if temp_url {
+                ui.label(
+                    RichText::new("Temporary address: it changes whenever the tunnel restarts. Set a Relay URL in Settings for a permanent one.")
+                        .small()
+                        .color(t.warning),
+                );
+            }
 
             ui.add_space(10.0);
 
@@ -683,8 +721,7 @@ impl Editor {
 
     fn mcp_compact_permanent_summary(&mut self, ui: &mut egui::Ui, t: &ThemePalette) {
         let ts = self.mcp.tunnel_state();
-        let perm_url = self.mcp.settings.permanent_mcp_url();
-        let masked_url = mask_permanent_url(&self.mcp.settings.relay_url, &self.mcp.settings.connect_code);
+        let (perm_url, masked_url, _temp_url) = self.mcp_client_url(&ts);
         let code = self.mcp.settings.connect_code.clone();
 
         card_frame(t).show(ui, |ui| {
@@ -767,8 +804,7 @@ impl Editor {
             });
 
             ui.add_space(10.0);
-            let perm_url = self.mcp.settings.permanent_mcp_url();
-            let masked_url = mask_permanent_url(&self.mcp.settings.relay_url, &self.mcp.settings.connect_code);
+            let (perm_url, masked_url, _) = self.mcp_client_url(&self.mcp.tunnel_state());
             let code = self.mcp.settings.connect_code.clone();
 
             match guide {
@@ -786,10 +822,10 @@ impl Editor {
                             status_pill(ui, "1", alpha_tint(t.accent, 36), t.accent);
                             ui.vertical(|ui| {
                                 ui.label(RichText::new("Name").small().color(t.text_dim));
-                                ui.label(RichText::new("Rustudio").monospace().strong().color(t.text));
+                                ui.label(RichText::new("STUDIO MOBILE").monospace().strong().color(t.text));
                             });
                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                copy_button(ui, t, "claude_name", "Copy", "Rustudio", false);
+                                copy_button(ui, t, "claude_name", "Copy", "STUDIO MOBILE", false);
                             });
                         });
                     });
