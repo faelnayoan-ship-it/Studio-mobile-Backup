@@ -1,0 +1,14 @@
+{
+  "name": "studio-mobile-mcp-server",
+  "version": "0.1.0",
+  "description": "Relay that lets MCP clients (AI apps) reach a STUDIO MOBILE editor running on a phone.",
+  "type": "module",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/relay.test.js"
+  },
+  "dependencies": { "ws": "^8.18.0" }
+}

@@ -1,0 +1,21 @@
+name: Relay CI
+on:
+  push:
+    paths: ['studio-mobile-mcp-server/**', '.github/workflows/relay-ci.yml']
+  pull_request:
+    paths: ['studio-mobile-mcp-server/**']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: studio-mobile-mcp-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm test
+      - name: Docker image builds
+        run: docker build -t studio-mobile-relay .
