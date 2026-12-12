@@ -22,6 +22,8 @@ pub enum Tab {
     Settings,
     Connect,
     Activity,
+    Diagnostics,
+    Tools,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -96,8 +98,11 @@ fn mask_secret(secret: &str, keep_prefix: usize) -> String {
 
 fn mask_permanent_url(relay_url: &str, connect_code: &str) -> String {
     let base = normalize_relay_url(relay_url);
+    if base.is_empty() {
+        return crate::i18n::tr("No relay set").to_string();
+    }
     format!(
-        "{}/api/mcp/{}",
+        "{}/mcp/{}/\u{2022}\u{2022}\u{2022}\u{2022}",
         base.trim_end_matches('/'),
         mask_secret(connect_code, 5)
     )
@@ -316,11 +321,13 @@ impl Editor {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 4.0;
                     let tabs = [
-                        (Tab::Connect, "Connect".to_string()),
-                        (Tab::Settings, "Settings".to_string()),
-                        (Tab::Activity, format!("Activity ({})", self.mcp.activity.len())),
+                        (Tab::Connect, crate::i18n::tr("Connect").to_string()),
+                        (Tab::Settings, crate::i18n::tr("Settings").to_string()),
+                        (Tab::Activity, format!("{} ({})", crate::i18n::tr("Activity"), self.mcp.activity.len())),
+                        (Tab::Diagnostics, crate::i18n::tr("Diagnostics").to_string()),
+                        (Tab::Tools, crate::i18n::tr("Tools").to_string()),
                     ];
-                    let w = ((ui.available_width() - 8.0) / 3.0).max(70.0);
+                    let w = ((ui.available_width() - 16.0) / 5.0).max(52.0);
                     for (tab, label) in tabs {
                         let active = self.mcp.tab == tab;
                         let fill = if active { t.tab_active } else { Color32::TRANSPARENT };
@@ -349,6 +356,8 @@ impl Editor {
                 Tab::Connect => self.mcp_connect_ui(ui, &t),
                 Tab::Settings => self.mcp_settings_ui(ui, &t),
                 Tab::Activity => self.mcp_activity_ui(ui, &t),
+                Tab::Diagnostics => self.mcp_diagnostics_ui(ui, &t),
+                Tab::Tools => self.mcp_tools_ui(ui, &t),
             });
     }
 
@@ -357,8 +366,19 @@ impl Editor {
         let clients = self.mcp.clients();
         let port = self.mcp.port();
 
+        self.mcp_diag_autorun();
+        // "ONLINE" needs a real answer from the server: a check that just passed.
+        let local = self.mcp.diag.lock().ok().and_then(|d| {
+            let ok = d.checks.iter().find(|c| c.name == "Local server").map(|c| c.status);
+            d.finished_at.map(|at| (ok, at.elapsed()))
+        });
         let (dot_col, pill_label, pill_bg, pill_fg) = if self.mcp.error.is_some() {
             (t.danger, "ERROR", alpha_tint(t.danger, 36), t.danger)
+        } else if port.is_some() && !matches!(local, Some((Some(super::diag::Status::Ok), age)) if age < Duration::from_secs(90)) {
+            match local {
+                Some((Some(super::diag::Status::Fail), _)) => (t.danger, "NOT RESPONDING", alpha_tint(t.danger, 36), t.danger),
+                _ => (t.warning, "CHECKING…", alpha_tint(t.warning, 36), t.warning),
+            }
         } else if port.is_some() {
             if ts.connecting {
                 (t.warning, "CONNECTING", alpha_tint(t.warning, 36), t.warning)
@@ -1000,7 +1020,7 @@ impl Editor {
                 let mut relay_edit = self.mcp.settings.relay_url.clone();
                 let resp = ui.add(
                     egui::TextEdit::singleline(&mut relay_edit)
-                        .hint_text(DEFAULT_RELAY_URL)
+                        .hint_text("https://your-relay.example.com")
                         .desired_width((ui.available_width() - 68.0).max(140.0)),
                 );
                 if resp.changed() {
@@ -1102,6 +1122,8 @@ impl Editor {
                     .clicked()
                 {
                     self.mcp.settings.token = super::settings::new_token();
+                    // A new key too, so the relay never keeps a claim made with the old token.
+                    self.mcp.settings.regenerate_connect_code();
                     changed = true;
                     relay_changed = true;
                 }
@@ -1198,6 +1220,165 @@ impl Editor {
         }
         if relay_changed {
             self.mcp.sync_tunnel_relay();
+        }
+    }
+
+    /// Runs the checks now and then while the panel is open.
+    fn mcp_diag_autorun(&mut self) {
+        let due = self
+            .mcp
+            .diag
+            .lock()
+            .map(|d| !d.running && d.finished_at.map_or(true, |at| at.elapsed() > Duration::from_secs(30)))
+            .unwrap_or(false);
+        if due {
+            self.mcp_run_diag();
+        }
+    }
+
+    fn mcp_run_diag(&mut self) {
+        let ts = self.mcp.tunnel_state();
+        let input = super::diag::Input {
+            port: self.mcp.port(),
+            require_token: self.mcp.settings.require_token,
+            token: self.mcp.settings.token.clone(),
+            relay_url: normalize_relay_url(&self.mcp.settings.relay_url),
+            permanent_url: ts.permanent_url.clone().unwrap_or_default(),
+            link: self.mcp.tunnel.as_ref().and_then(|t| t.link()).map(|l| l.snapshot()),
+            direct_url: if self.mcp.tunnel.as_ref().is_some_and(|t| t.is_relay()) { None } else { ts.public_url.clone() },
+        };
+        super::diag::start(&self.mcp.diag, input);
+    }
+
+    fn mcp_diagnostics_ui(&mut self, ui: &mut egui::Ui, t: &ThemePalette) {
+        use crate::i18n::tr;
+        use super::diag::Status;
+        let (checks, running, age) = self
+            .mcp
+            .diag
+            .lock()
+            .map(|d| (d.checks.clone(), d.running, d.finished_at.map(|a| a.elapsed().as_secs())))
+            .unwrap_or_default();
+        ui.horizontal_wrapped(|ui| {
+            let busy_label = if running { tr("Testing…") } else { tr("Test Connection") };
+            if ui.add_enabled(!running, egui::Button::new(RichText::new(busy_label).strong()).fill(t.accent).corner_radius(CornerRadius::same(8))).clicked() {
+                self.mcp_run_diag();
+            }
+            if ui.button(tr("Refresh Tools")).clicked() {
+                self.mcp_run_diag();
+            }
+            let running_srv = self.mcp.port().is_some();
+            if ui.add_enabled(running_srv, egui::Button::new(tr("Restart Server"))).clicked() {
+                self.mcp.retry();
+            }
+            if ui.button(if self.mcp.settings.enabled { tr("Stop Server") } else { tr("Start Server") }).clicked() {
+                self.mcp.settings.enabled = !self.mcp.settings.enabled;
+                self.mcp.save_settings();
+            }
+        });
+        ui.horizontal_wrapped(|ui| {
+            let ts = self.mcp.tunnel_state();
+            let url = ts.permanent_url.clone().or(ts.public_url.clone()).unwrap_or_default();
+            if !url.is_empty() {
+                copy_button(ui, t, "diag_url", &tr("Copy URL"), &url, false);
+            }
+            if self.mcp.settings.require_token {
+                copy_button(ui, t, "diag_tok", &tr("Copy Token"), &self.mcp.settings.token.clone(), false);
+            }
+        });
+        ui.label(
+            RichText::new(match age {
+                Some(s) => format!("{} {s}s", tr("Last checked")),
+                None if running => tr("Testing…").to_string(),
+                None => tr("Not checked yet.").to_string(),
+            })
+            .small()
+            .color(t.text_dim),
+        );
+        ui.add_space(6.0);
+        if running {
+            ui.ctx().request_repaint_after(Duration::from_millis(200));
+        }
+        for c in &checks {
+            card_frame(t).show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    let (label, col) = match c.status {
+                        Status::Ok => ("OK", GREEN),
+                        Status::Fail => ("FAILED", t.danger),
+                        Status::Idle => ("OFF", t.text_dim),
+                    };
+                    status_pill(ui, label, alpha_tint(col, 36), col);
+                    ui.label(RichText::new(tr(c.name)).strong().color(t.text));
+                    if let Some(ms) = c.ms {
+                        ui.label(RichText::new(format!("{ms} ms")).small().color(t.text_dim));
+                    }
+                });
+                ui.label(RichText::new(tr(&c.detail)).small().color(t.text_muted));
+            });
+            ui.add_space(4.0);
+        }
+        let l = self.mcp.tunnel.as_ref().and_then(|t| t.link()).map(|l| l.snapshot());
+        if let Some(l) = l {
+            ui.add_space(4.0);
+            ui.label(
+                RichText::new(format!(
+                    "{}: {}   {}: {}   {}: {}",
+                    tr("Requests"),
+                    l.requests,
+                    tr("Failed"),
+                    l.failures,
+                    tr("Last latency"),
+                    l.last_latency_ms.map_or("-".into(), |m| format!("{m} ms"))
+                ))
+                .small()
+                .color(t.text_dim),
+            );
+        }
+    }
+
+    fn mcp_tools_ui(&mut self, ui: &mut egui::Ui, t: &ThemePalette) {
+        use crate::i18n::tr;
+        use super::settings::Group;
+        let total = super::tools::all_tools().count();
+        ui.label(RichText::new(format!("{total} {}", tr("tools"))).strong().color(t.text));
+        ui.label(
+            RichText::new(tr("Turn a group off in Settings and its tools are refused. Tools that change the place ask first unless you allowed them."))
+                .small()
+                .color(t.text_dim),
+        );
+        ui.add_space(6.0);
+        for g in Group::ALL {
+            let tools: Vec<_> = super::tools::all_tools().filter(|d| d.group == g).collect();
+            let enabled = match g {
+                Group::Read => self.mcp.settings.groups.read,
+                Group::Edit => self.mcp.settings.groups.edit,
+                Group::Play => self.mcp.settings.groups.play,
+                Group::Places => self.mcp.settings.groups.places,
+                Group::Live => self.mcp.settings.groups.live,
+            };
+            let writes = tools.iter().filter(|d| d.write).count();
+            egui::CollapsingHeader::new(
+                RichText::new(format!(
+                    "{} · {} {} · {}",
+                    tr(g.label()),
+                    tools.len(),
+                    tr("tools"),
+                    if enabled { tr("allowed") } else { tr("blocked") }
+                ))
+                .strong()
+                .color(if enabled { t.text } else { t.text_dim }),
+            )
+            .id_salt(("mcp_tools_group", g.key()))
+            .show(ui, |ui| {
+                ui.label(RichText::new(format!("{writes} {}", tr("change the place; the rest only read"))).small().color(t.text_dim));
+                for d in tools {
+                    ui.horizontal(|ui| {
+                        let (label, col) = if d.write { (tr("changes"), t.warning) } else { (tr("read"), t.text_dim) };
+                        status_pill(ui, label, alpha_tint(col, 30), col);
+                        ui.label(RichText::new(d.name).monospace().size(12.0).color(t.text));
+                    });
+                }
+            });
         }
     }
 
