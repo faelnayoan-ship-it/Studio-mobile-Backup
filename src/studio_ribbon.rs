@@ -843,8 +843,11 @@ impl Editor {
                     self.game.account.open = !self.game.account.open;
                     self.game.account.adding = false;
                 }
-                if !compact_right {
-                    top_icon(ui, "bell", pal.text, false).on_hover_text("Notifications: not in rustudio yet");
+                if top_icon(ui, "world", pal.text, true)
+                    .on_hover_text(crate::i18n::tr("In-app browser (sign in to websites)"))
+                    .clicked()
+                {
+                    crate::browser::toggle_in_app(ui.ctx(), "");
                 }
                 let tc = match (&self.game.doc.cloud, &self.cloud.status) {
                     (Some(o), Some((u, s))) if *u == o.universe_id => {

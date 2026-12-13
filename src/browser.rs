@@ -14,3 +14,19 @@ pub fn open_url(ctx: &egui::Context, url: &str) {
     }
     ctx.open_url(egui::OpenUrl::new_tab(url));
 }
+
+/// Shows or hides the floating in-app browser, or opens `url` in it (an
+/// empty `url` only toggles). Android has the WebView window
+/// (`InAppBrowser.java`); on a desktop there is no such window, so a url
+/// goes to the system browser and an empty one does nothing.
+pub fn toggle_in_app(ctx: &egui::Context, url: &str) {
+    #[cfg(target_os = "android")]
+    {
+        match crate::android::jni::toggle_browser(url) {
+            Ok(()) => return,
+            Err(e) => log::warn!("in-app browser: {e}"),
+        }
+    }
+    let target = if url.is_empty() { "https://www.google.com/" } else { url };
+    ctx.open_url(egui::OpenUrl::new_tab(target));
+}

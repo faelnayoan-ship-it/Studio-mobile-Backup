@@ -703,6 +703,17 @@ fn on_main_thread<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static, wai
 
 // ---------------------------------------------------------- browser
 
+/// Shows or hides the floating in-app browser (`InAppBrowser.java`, a
+/// WebView in a window of its own above the editor). An empty `url` toggles
+/// the window; a url opens it in a new tab.
+pub fn toggle_browser(url: &str) -> Result<()> {
+    with_activity(|env, activity| {
+        let jurl = env.new_string(url)?;
+        env.call_method(activity, jni_str!("toggleBrowser"), jni_sig!("(Ljava/lang/String;)V"), &[JValue::Object(&jurl)])?;
+        Ok(())
+    })
+}
+
 /// `startActivity(new Intent(ACTION_VIEW, Uri.parse(url)))`: the default
 /// browser (the Quick Sign-in confirm page, the documentation links).
 pub fn open_url(url: &str) -> Result<()> {

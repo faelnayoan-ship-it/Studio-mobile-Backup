@@ -404,6 +404,11 @@ public class RustudioActivity extends NativeActivity {
     }
 
     /** Called from Rust JNI (src/android/jni.rs) to switch display cutout mode (0 = NEVER, 1 = ALWAYS/SHORT_EDGES). */
+    /** The floating browser (src/android/jni.rs toggle_browser). Empty url = show or hide. */
+    public void toggleBrowser(final String url) {
+        InAppBrowser.toggle(this, url);
+    }
+
     public void setDisplayCutoutMode(final int mode) {
         final int clamped = (mode == 0) ? 0 : 1;
         runOnUiThread(new Runnable() {
@@ -1333,6 +1338,7 @@ public class RustudioActivity extends NativeActivity {
 
     @Override
     protected void onDestroy() {
+        InAppBrowser.destroyAll(this);
         if (inputManager != null && inputDeviceListener != null) {
             try {
                 inputManager.unregisterInputDeviceListener(inputDeviceListener);
