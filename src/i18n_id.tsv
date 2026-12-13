@@ -955,3 +955,5 @@ Terrain	Medan
 Material	Material
 Toolbox	Kotak Alat
 In-app browser (sign in to websites)	Browser dalam aplikasi (masuk ke website)
+In-app browser (look at web pages)	Browser dalam aplikasi (melihat halaman web)
+Open addresses in the floating browser and read the page text and links. The browser may be signed in to your accounts, so this is off until you turn it on. It cannot click, type or run scripts.	Buka alamat di browser mengambang dan baca teks serta tautan halaman. Browser mungkin sedang login ke akunmu, jadi ini mati sampai kamu menyalakannya. AI tidak bisa mengeklik, mengetik, atau menjalankan skrip.

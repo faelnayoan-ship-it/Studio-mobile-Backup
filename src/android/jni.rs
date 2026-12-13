@@ -714,6 +714,27 @@ pub fn toggle_browser(url: &str) -> Result<()> {
     })
 }
 
+/// Starts an MCP browser command (`InAppBrowser.request`) and returns its id.
+pub fn browser_request(cmd: &str, arg: &str) -> Result<i32> {
+    with_activity(|env, activity| {
+        let jcmd = env.new_string(cmd)?;
+        let jarg = env.new_string(arg)?;
+        env.call_method(activity, jni_str!("browserRequest"), jni_sig!("(Ljava/lang/String;Ljava/lang/String;)I"), &[JValue::Object(&jcmd), JValue::Object(&jarg)])?.i()
+    })
+}
+
+/// The JSON answer of browser command `id`: None while it is still running.
+pub fn browser_take(id: i32) -> Result<Option<String>> {
+    with_activity(|env, activity| {
+        let obj = env.call_method(activity, jni_str!("browserTake"), jni_sig!("(I)Ljava/lang/String;"), &[JValue::Int(id)])?.l()?;
+        if obj.is_null() {
+            return Ok(None);
+        }
+        let jstr = env.as_cast::<jni::objects::JString>(&obj)?;
+        Ok(Some((*jstr).to_string()))
+    })
+}
+
 /// `startActivity(new Intent(ACTION_VIEW, Uri.parse(url)))`: the default
 /// browser (the Quick Sign-in confirm page, the documentation links).
 pub fn open_url(url: &str) -> Result<()> {

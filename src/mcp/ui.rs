@@ -1187,7 +1187,7 @@ impl Editor {
                     ui.separator();
                     ui.add_space(4.0);
                 }
-                let is_live = g == Group::Live;
+                let is_live = g == Group::Live || g == Group::Browser;
                 let active_col = if is_live { t.warning } else { t.accent };
                 let title_col = if is_live { t.warning } else { t.text };
                 ui.horizontal(|ui| {
@@ -1392,6 +1392,7 @@ impl Editor {
                 Group::Play => self.mcp.settings.groups.play,
                 Group::Places => self.mcp.settings.groups.places,
                 Group::Live => self.mcp.settings.groups.live,
+                Group::Browser => self.mcp.settings.groups.browser,
             };
             let writes = tools.iter().filter(|d| d.write).count();
             egui::CollapsingHeader::new(

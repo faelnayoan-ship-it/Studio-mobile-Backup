@@ -173,6 +173,7 @@ pub fn all_tools() -> impl Iterator<Item = &'static ToolDef> {
         .iter()
         .chain(super::tools_extra::EXTRA_TOOLS.iter())
         .chain(super::eclipse::TOOLS.iter())
+        .chain(super::browser_tools::TOOLS.iter())
 }
 
 pub fn find(name: &str) -> Option<&'static ToolDef> {

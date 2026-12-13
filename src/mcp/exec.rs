@@ -115,6 +115,7 @@ impl Editor {
             "file_sync_apply" => self.mcp_writable().and_then(|_| self.file_sync_mcp_apply(a)).map(|j| ToolResult::json(&j).into()),
             "file_sync_detach" => self.file_sync_mcp_detach(a).map(|j| ToolResult::json(&j).into()),
             // Eclipse Animator tools: the plugin's handlers, run as Luau in the edit DataModel.
+            t if t.starts_with("browser_") => self.mcp_browser(t, a),
             t if t.starts_with("eclipse_") => super::eclipse::luau_args(t, a).and_then(|args| self.mcp_run_luau(&args)),
             _ => self.mcp_call_extra(tool, a),
         };
@@ -939,6 +940,24 @@ impl Editor {
             .collect()
     }
 
+    // ---------------------------------------------------------------- browser
+
+    /// Starts an in-app browser command (Android only; the answer is polled).
+    fn mcp_browser(&mut self, tool: &str, a: &J) -> R<Step> {
+        let (cmd, arg) = super::browser_tools::command(tool, a)?;
+        let tool: &'static str = super::tools::find(tool).map(|d| d.name).ok_or("unknown browser tool")?;
+        #[cfg(target_os = "android")]
+        {
+            let id = crate::android::jni::browser_request(cmd, &arg)?;
+            return Ok(Step::Wait(Op::Browser { tool, id }, Duration::from_secs(30)));
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            let _ = (cmd, arg, tool);
+            Err("The in-app browser exists only in the Android app.".into())
+        }
+    }
+
     // ---------------------------------------------------------------- polling
 
     /// One frame of a waiting call: Some(answer) when it's done.
@@ -971,6 +990,21 @@ impl Editor {
                 let mut r = ToolResult::json(&body);
                 r.is_error = !ok;
                 Some(r)
+            }
+            Op::Browser { tool, id } => {
+                #[cfg(target_os = "android")]
+                {
+                    return match crate::android::jni::browser_take(*id) {
+                        Ok(None) => None,
+                        Ok(Some(raw)) => Some(super::browser_tools::result(*tool, &raw)),
+                        Err(e) => Some(ToolResult::error(format!("The browser: {e}"))),
+                    };
+                }
+                #[cfg(not(target_os = "android"))]
+                {
+                    let _ = (tool, id);
+                    Some(ToolResult::error("The in-app browser exists only in the Android app."))
+                }
             }
             Op::Shot { save, requested, settled, asked } => self.mcp_poll_shot(ctx, save.clone(), requested, settled, *asked),
             Op::Play { want } => {
@@ -1039,6 +1073,7 @@ impl Editor {
                 r
             }
             Op::Shot { .. } => ToolResult::error("The screenshot didn't come back"),
+            Op::Browser { .. } => ToolResult::error("The browser didn't answer in 30 seconds"),
             Op::Play { want: true } => ToolResult::error(format!("Play didn't start in 2 minutes ({}); read_output may say why", self.mcp_mode())),
             Op::Play { want: false } => ToolResult::error("Play didn't stop in a minute"),
             Op::Input { .. } => ToolResult::error("The input wasn't all sent in time"),

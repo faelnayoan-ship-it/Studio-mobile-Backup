@@ -46,10 +46,13 @@ pub enum Group {
     /// Writes that reach a live Team Create server: any edit while the open
     /// place is live, committing / discarding script drafts.
     Live,
+    /// Looks at pages in the in-app browser, which may be signed in to the
+    /// person's accounts: off until they turn it on.
+    Browser,
 }
 
 impl Group {
-    pub const ALL: [Group; 5] = [Group::Read, Group::Edit, Group::Play, Group::Places, Group::Live];
+    pub const ALL: [Group; 6] = [Group::Read, Group::Edit, Group::Play, Group::Places, Group::Live, Group::Browser];
 
     pub fn key(self) -> &'static str {
         match self {
@@ -58,6 +61,7 @@ impl Group {
             Group::Play => "play",
             Group::Places => "places",
             Group::Live => "live",
+            Group::Browser => "browser",
         }
     }
 
@@ -68,6 +72,7 @@ impl Group {
             Group::Play => "Play and input",
             Group::Places => "Open and save places",
             Group::Live => "Live Team Create writes",
+            Group::Browser => "In-app browser (look at web pages)",
         }
     }
 
@@ -78,6 +83,7 @@ impl Group {
             Group::Play => "Play / Run / Stop, Luau on the Play server or client, keys and clicks, the camera",
             Group::Places => "Open a place file, a Roblox place or a Team Create session; save copies to files",
             Group::Live => "Edits while the open place is a live Team Create session reach every collaborator; committing and discarding script drafts",
+            Group::Browser => "Open addresses in the floating browser and read the page text and links. The browser may be signed in to your accounts, so this is off until you turn it on. It cannot click, type or run scripts.",
         }
     }
 }
@@ -112,12 +118,13 @@ pub struct Groups {
     pub play: bool,
     pub places: bool,
     pub live: bool,
+    pub browser: bool,
 }
 
 impl Default for Groups {
     fn default() -> Self {
         // Live writes are off until the person turns them on.
-        Groups { read: true, edit: true, play: true, places: true, live: false }
+        Groups { read: true, edit: true, play: true, places: true, live: false, browser: false }
     }
 }
 
@@ -129,6 +136,7 @@ impl Groups {
             Group::Play => self.play,
             Group::Places => self.places,
             Group::Live => self.live,
+            Group::Browser => self.browser,
         }
     }
 
@@ -139,6 +147,7 @@ impl Groups {
             Group::Play => &mut self.play,
             Group::Places => &mut self.places,
             Group::Live => &mut self.live,
+            Group::Browser => &mut self.browser,
         }
     }
 }

@@ -145,6 +145,188 @@ final class InAppBrowser {
         dialog = null;
     }
 
+
+    // ---- MCP control -----------------------------------------------------
+    // The "browser" tool group of the MCP server (off until the person turns
+    // it on) drives this window: open an address, list the tabs, read a page's
+    // visible text and links, go back / forward / reload, switch and close
+    // tabs, show or hide. There is deliberately no "run JavaScript", "click"
+    // or "type": the browser may hold the person's logins, and an agent only
+    // gets to look at the pages, never to act inside an account.
+    // Calls come in on any thread, run on the UI thread, and put their JSON
+    // answer into RESULTS for the native side to collect with take().
+
+    private static final java.util.concurrent.ConcurrentHashMap<Integer, String> RESULTS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.atomic.AtomicInteger NEXT_ID = new java.util.concurrent.atomic.AtomicInteger(1);
+    private static final int READ_LIMIT = 40000;
+
+    static int request(final Activity a, final String cmd, final String arg) {
+        final int id = NEXT_ID.getAndIncrement();
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (instance == null || instance.activity != a) {
+                        if (instance != null) instance.destroy();
+                        instance = new InAppBrowser(a);
+                    }
+                    instance.handle(cmd, arg == null ? "" : arg, id);
+                } catch (Throwable t) {
+                    finish(id, error(String.valueOf(t)));
+                }
+            }
+        });
+        return id;
+    }
+
+    /** The answer for `id` (once), or null while it is still being worked on. */
+    static String take(int id) {
+        return RESULTS.remove(id);
+    }
+
+    private static void finish(int id, String json) {
+        RESULTS.put(id, json);
+    }
+
+    private static String error(String msg) {
+        try {
+            return new org.json.JSONObject().put("ok", false).put("error", msg).toString();
+        } catch (Throwable t) {
+            return "{\"ok\":false}";
+        }
+    }
+
+    private void ensureOpen() {
+        if (dialog == null) build();
+        if (tabs.isEmpty()) newTab(HOME);
+    }
+
+    private org.json.JSONObject stateJson() throws org.json.JSONException {
+        org.json.JSONObject o = new org.json.JSONObject();
+        o.put("ok", true);
+        o.put("visible", dialog != null && dialog.isShowing());
+        org.json.JSONArray arr = new org.json.JSONArray();
+        for (int i = 0; i < tabs.size(); i++) {
+            Tab t = tabs.get(i);
+            org.json.JSONObject j = new org.json.JSONObject();
+            j.put("index", i);
+            j.put("title", t.title);
+            j.put("url", t.web.getUrl() == null ? "" : t.web.getUrl());
+            j.put("loading", t.web.getProgress() < 100);
+            j.put("active", t == current);
+            arr.put(j);
+        }
+        o.put("tabs", arr);
+        return o;
+    }
+
+    private void handle(final String cmd, String arg, final int id) throws Exception {
+        switch (cmd) {
+            case "open":
+                toggleInternal(arg);
+                finish(id, stateJson().toString());
+                return;
+            case "show":
+                if (dialog == null || !dialog.isShowing()) toggleInternal("");
+                finish(id, stateJson().toString());
+                return;
+            case "hide":
+                hide();
+                finish(id, stateJson().toString());
+                return;
+            case "state":
+                finish(id, stateJson().toString());
+                return;
+            case "back":
+            case "forward":
+            case "reload":
+            case "close_tab":
+            case "select_tab": {
+                if (current == null) {
+                    finish(id, error("The browser has no open tab."));
+                    return;
+                }
+                Tab t = current;
+                if (cmd.equals("select_tab") || cmd.equals("close_tab")) {
+                    int i;
+                    try {
+                        i = arg.isEmpty() ? tabs.indexOf(current) : Integer.parseInt(arg.trim());
+                    } catch (NumberFormatException e) {
+                        finish(id, error("\"index\" must be a tab number from browser_state."));
+                        return;
+                    }
+                    if (i < 0 || i >= tabs.size()) {
+                        finish(id, error("No tab " + i + "."));
+                        return;
+                    }
+                    t = tabs.get(i);
+                    if (cmd.equals("select_tab")) select(t);
+                    else closeTab(t);
+                } else if (cmd.equals("back")) {
+                    if (t.web.canGoBack()) t.web.goBack();
+                } else if (cmd.equals("forward")) {
+                    if (t.web.canGoForward()) t.web.goForward();
+                } else {
+                    t.web.reload();
+                }
+                finish(id, stateJson().toString());
+                return;
+            }
+            case "read": {
+                if (dialog == null || tabs.isEmpty() || current == null) {
+                    finish(id, error("The browser has no open page. Use browser_open first."));
+                    return;
+                }
+                waitLoaded(current, System.currentTimeMillis() + 15000L, id);
+                return;
+            }
+            default:
+                finish(id, error("Unknown browser command: " + cmd));
+        }
+    }
+
+    /** Waits (up to the deadline) for the page to finish loading, then reads it. */
+    private void waitLoaded(final Tab t, final long deadline, final int id) {
+        if (!tabs.contains(t)) {
+            finish(id, error("The tab was closed."));
+            return;
+        }
+        if (t.web.getProgress() < 100 && System.currentTimeMillis() < deadline) {
+            t.web.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    waitLoaded(t, deadline, id);
+                }
+            }, 250);
+            return;
+        }
+        final boolean complete = t.web.getProgress() >= 100;
+        final String js = "(function(){var b=document.body;var t=b?b.innerText:'';"
+                + "var l=[].slice.call(document.querySelectorAll('a[href]')).slice(0,80).map(function(a){"
+                + "return {text:(a.innerText||a.title||'').trim().slice(0,100),href:a.href};});"
+                + "return JSON.stringify({url:location.href,title:document.title,text:t.slice(0," + READ_LIMIT + "),"
+                + "truncated:t.length>" + READ_LIMIT + ",links:l});})()";
+        t.web.evaluateJavascript(js, new android.webkit.ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String value) {
+                try {
+                    // evaluateJavascript hands back a JSON string literal.
+                    Object v = new org.json.JSONTokener(value == null ? "null" : value).nextValue();
+                    if (!(v instanceof String)) {
+                        finish(id, error("The page gave no text."));
+                        return;
+                    }
+                    org.json.JSONObject o = new org.json.JSONObject((String) v);
+                    o.put("ok", true);
+                    o.put("loaded", complete);
+                    finish(id, o.toString());
+                } catch (Throwable e) {
+                    finish(id, error("Could not read the page: " + e));
+                }
+            }
+        });
+    }
+
     // ---- window ----------------------------------------------------------
 
     private void screenSize(int[] out) {

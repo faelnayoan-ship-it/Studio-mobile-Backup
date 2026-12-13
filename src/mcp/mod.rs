@@ -24,6 +24,7 @@
 
 pub mod bridge;
 pub mod diag;
+pub mod browser_tools;
 pub mod eclipse;
 mod exec;
 mod exec_extra;
@@ -146,6 +147,8 @@ pub(crate) enum Op {
     Load { live: bool, frames: u32 },
     /// `failed_before`: the session's sync_failed when the wait began.
     TcWait { quiet: f32, out_from: u64, failed_before: bool },
+    /// An in-app browser command running on Android's UI thread.
+    Browser { tool: &'static str, id: i32 },
 }
 
 pub(crate) struct Pending {

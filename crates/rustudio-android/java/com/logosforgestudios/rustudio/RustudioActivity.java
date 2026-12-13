@@ -409,6 +409,16 @@ public class RustudioActivity extends NativeActivity {
         InAppBrowser.toggle(this, url);
     }
 
+    /** MCP browser tools (src/mcp/exec.rs): start a command; the id is collected with browserTake. */
+    public int browserRequest(final String cmd, final String arg) {
+        return InAppBrowser.request(this, cmd, arg);
+    }
+
+    /** The JSON answer of browserRequest `id`, once, or null while it is still running. */
+    public String browserTake(final int id) {
+        return InAppBrowser.take(id);
+    }
+
     public void setDisplayCutoutMode(final int mode) {
         final int clamped = (mode == 0) ? 0 : 1;
         runOnUiThread(new Runnable() {
