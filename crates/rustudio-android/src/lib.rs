@@ -203,6 +203,7 @@ pub extern "C" fn Java_com_logosforgestudios_rustudio_RustudioActivity_nativeOnN
     _class: *mut c_void,
 ) {
     rustudio::discord_rpc::notify_network_changed_global();
+    rustudio::mcp::network_changed();
 }
 
 #[cfg(target_os = "android")]

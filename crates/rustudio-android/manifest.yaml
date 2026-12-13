@@ -24,6 +24,9 @@ android:
       - name: android.permission.ACCESS_NETWORK_STATE
       # 24/7 Discord Rich Presence background keepalive Foreground Service.
       - name: android.permission.FOREGROUND_SERVICE
+      # MCP keep-alive: a CPU wake lock and a Wi-Fi lock while the public MCP
+      # connection is up (RustudioActivity.setMcpKeepAlive).
+      - name: android.permission.WAKE_LOCK
       - name: android.permission.FOREGROUND_SERVICE_DATA_SYNC
       # HapticService:SetMotor / HapticEffect:Play through Vibrator.
       - name: android.permission.VIBRATE

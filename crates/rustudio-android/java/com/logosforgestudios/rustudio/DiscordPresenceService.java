@@ -32,8 +32,8 @@ public class DiscordPresenceService extends Service {
 
     private static final String TAG = "RustudioDiscord";
     private static final String CHANNEL_ID = "rustudio_discord_presence";
-    private static final String CHANNEL_NAME = "Rustudio Discord Presence";
-    private static final String CHANNEL_DESC = "Discord Rich Presence active in background";
+    private static final String CHANNEL_NAME = "STUDIO MOBILE";
+    private static final String CHANNEL_DESC = "Running in the background (MCP / Discord)";
     private static final int NOTIFICATION_ID = 0x52534450;
     private static final long NETWORK_NOTIFY_DEBOUNCE_MS = 350L;
 

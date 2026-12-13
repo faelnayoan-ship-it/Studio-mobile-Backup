@@ -813,9 +813,78 @@ public class RustudioActivity extends NativeActivity {
             return;
         }
         discordServiceRunning = active;
+        applyKeepAliveService();
+    }
+
+    private volatile boolean mcpKeepAlive = false;
+    private volatile boolean keepAliveServiceUp = false;
+    private android.os.PowerManager.WakeLock mcpWakeLock;
+    private android.net.wifi.WifiManager.WifiLock mcpWifiLock;
+
+    /**
+     * Called from Rust (src/mcp/mod.rs) while the MCP server is reachable from
+     * outside: keeps the foreground service up and holds a CPU wake lock and a
+     * Wi-Fi lock, so the connection survives the screen turning off. Released
+     * when the public connection is turned off.
+     */
+    public void setMcpKeepAlive(final boolean active) {
+        mcpKeepAlive = active;
+        applyKeepAliveService();
+        try {
+            if (active) {
+                if (mcpWakeLock == null) {
+                    android.os.PowerManager pm = (android.os.PowerManager) getSystemService(Context.POWER_SERVICE);
+                    if (pm != null) {
+                        mcpWakeLock = pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "studiomobile:mcp");
+                        mcpWakeLock.setReferenceCounted(false);
+                    }
+                }
+                if (mcpWakeLock != null && !mcpWakeLock.isHeld()) {
+                    mcpWakeLock.acquire();
+                }
+                if (mcpWifiLock == null) {
+                    android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                    if (wm != null) {
+                        mcpWifiLock = wm.createWifiLock(android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "studiomobile:mcp");
+                        mcpWifiLock.setReferenceCounted(false);
+                    }
+                }
+                if (mcpWifiLock != null && !mcpWifiLock.isHeld()) {
+                    mcpWifiLock.acquire();
+                }
+            } else {
+                releaseMcpLocks();
+            }
+        } catch (Throwable t) {
+            android.util.Log.w("StudioMobileMcp", "keep-alive locks (active=" + active + ")", t);
+        }
+    }
+
+    private void releaseMcpLocks() {
+        try {
+            if (mcpWakeLock != null && mcpWakeLock.isHeld()) {
+                mcpWakeLock.release();
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            if (mcpWifiLock != null && mcpWifiLock.isHeld()) {
+                mcpWifiLock.release();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** The foreground service runs while Discord presence or the MCP connection needs it. */
+    private void applyKeepAliveService() {
+        final boolean want = discordServiceRunning || mcpKeepAlive;
+        if (want == keepAliveServiceUp) {
+            return;
+        }
+        keepAliveServiceUp = want;
         try {
             Intent intent = new Intent(this, DiscordPresenceService.class);
-            if (active) {
+            if (want) {
                 intent.setAction(DiscordPresenceService.ACTION_START);
                 if (Build.VERSION.SDK_INT >= 26) {
                     startForegroundService(intent);
@@ -827,8 +896,8 @@ public class RustudioActivity extends NativeActivity {
                 stopService(intent);
             }
         } catch (Throwable t) {
-            discordServiceRunning = false;
-            android.util.Log.w("RustudioDiscord", "Failed to update DiscordPresenceService (active=" + active + ")", t);
+            keepAliveServiceUp = false;
+            android.util.Log.w("RustudioDiscord", "Failed to update the keep-alive service (want=" + want + ")", t);
         }
     }
 
@@ -1365,7 +1434,10 @@ public class RustudioActivity extends NativeActivity {
         }
         unregisterDiscordNetworkCallback();
         if (isFinishing()) {
+            mcpKeepAlive = false;
+            releaseMcpLocks();
             setDiscordPresenceServiceActive(false);
+            applyKeepAliveService();
         }
         super.onDestroy();
     }
@@ -1510,7 +1582,10 @@ public class RustudioActivity extends NativeActivity {
      * running C/C++ atexit destructors while background threads are still alive.
      */
     public void exitApp() {
+        mcpKeepAlive = false;
+        releaseMcpLocks();
         setDiscordPresenceServiceActive(false);
+        applyKeepAliveService();
         try {
             if (Build.VERSION.SDK_INT >= 21) {
                 finishAndRemoveTask();

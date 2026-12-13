@@ -37,6 +37,9 @@ pub mod tools;
 pub mod tools_extra;
 pub mod tree;
 pub mod tunnel;
+
+/// The Android shell calls this when the network changes.
+pub use tunnel::network_changed;
 pub mod ui;
 
 use std::collections::VecDeque;
@@ -172,6 +175,10 @@ pub struct Mcp {
     pub(crate) confirm: VecDeque<(Job, u64, Instant)>,
     pub panel_open: bool,
     pub tunnel: Option<tunnel::PublicTunnel>,
+    /// The network epoch last acted on, and whether the Android keep-alive
+    /// service is held for the public tunnel.
+    net_epoch: u64,
+    keepalive: bool,
     pub tab: ui::Tab,
     pub diag: diag::Shared,
     pub output: OutputMirror,
@@ -203,6 +210,8 @@ impl Default for Mcp {
             confirm: VecDeque::new(),
             panel_open: false,
             tunnel: None,
+            net_epoch: tunnel::network_epoch(),
+            keepalive: false,
             tab: ui::Tab::Settings,
             diag: Default::default(),
             output: OutputMirror::default(),
@@ -329,6 +338,28 @@ impl Mcp {
         self.settings.regenerate_connect_code();
         self.save_settings();
         self.sync_tunnel_relay();
+    }
+
+    /// Once a frame: reconnects after a network change, and on Android holds
+    /// the foreground service and wake locks while the server is reachable
+    /// from outside (without them the system freezes the app a while after
+    /// the screen goes off, and the connection dies).
+    pub(crate) fn keep_connection_alive(&mut self) {
+        let e = tunnel::network_epoch();
+        if e != self.net_epoch {
+            self.net_epoch = e;
+            if let Some(t) = &self.tunnel {
+                t.on_network_change();
+            }
+        }
+        let want = self.server.is_some() && self.tunnel.is_some();
+        if want != self.keepalive {
+            self.keepalive = want;
+            #[cfg(target_os = "android")]
+            if let Err(err) = crate::android::jni::set_mcp_keepalive(want) {
+                log::warn!("MCP keep-alive {want}: {err}");
+            }
+        }
     }
 
     pub fn tunnel_state(&self) -> tunnel::TunnelState {
@@ -478,6 +509,7 @@ impl crate::app::Editor {
             self.mcp.doc_rev = (rev.0, rev.1, Instant::now());
         }
         self.mcp_publish_session();
+        self.mcp.keep_connection_alive();
         if self.mcp.panel_open {
             let ts = self.mcp.tunnel_state();
             if ts.running && (ts.connecting || (!ts.relay_registered && ts.relay_error.is_none())) {
