@@ -26,6 +26,7 @@ pub mod bridge;
 pub mod diag;
 pub mod browser_tools;
 pub mod eclipse;
+pub mod map_tools;
 mod exec;
 mod exec_extra;
 pub mod project_apply;
