@@ -105,6 +105,23 @@ pub fn low_memory() -> bool {
     }
 }
 
+/// Memory the system says it can still hand out without killing anything,
+/// in MB (Linux and Android: `MemAvailable`; None where it isn't known).
+/// A big map is checked against this before it is decoded, because a failed
+/// allocation aborts the process and the low-memory killer ends it silently.
+pub fn available_memory_mb() -> Option<u64> {
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    {
+        let info = std::fs::read_to_string("/proc/meminfo").ok()?;
+        let kb = info.lines().find_map(|l| l.strip_prefix("MemAvailable:")?.split_whitespace().next()?.parse::<u64>().ok())?;
+        Some(kb / 1024)
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
+    {
+        None
+    }
+}
+
 /// The 1-minute load average as text, "?" where unknown.
 pub fn load_average() -> String {
     // (Bionic only has getloadavg from API 29, so Android reads nothing.)

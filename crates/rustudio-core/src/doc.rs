@@ -1581,6 +1581,41 @@ impl Document {
     const MAX_MODEL_INSTANCES: i64 = 2_000_000;
     const MAX_MODEL_CLASSES: i64 = 100_000;
 
+    /// Memory the decoded tree and its scene take per instance, a measured
+    /// figure rounded up (a 60 000 part map grew the process by roughly
+    /// 250 MB): used to refuse a map the device can't hold before it is
+    /// decoded, instead of being killed half way.
+    const BYTES_PER_INSTANCE: u64 = 4096;
+
+    /// What opening `bytes` is expected to need, in MB.
+    pub fn estimate_memory_mb(bytes: &[u8]) -> u64 {
+        let trimmed = strip_bom_and_leading_ws(bytes);
+        let instances = if trimmed.starts_with(b"<roblox!") && trimmed.len() >= 24 {
+            i32::from_le_bytes(trimmed[20..24].try_into().unwrap()).max(0) as u64
+        } else {
+            // XML: an instance takes at least ~120 bytes of text.
+            trimmed.len() as u64 / 120
+        };
+        // The file itself stays in memory while it is decoded.
+        (instances * Self::BYTES_PER_INSTANCE + trimmed.len() as u64) >> 20
+    }
+
+    /// Refuses a file the free memory can't hold (leaving a quarter of it to
+    /// the system and the rest of the app). Where the free memory isn't
+    /// known nothing is refused here.
+    pub fn check_memory(bytes: &[u8]) -> Result<(), String> {
+        Self::check_memory_against(Self::estimate_memory_mb(bytes), crate::platform::available_memory_mb())
+    }
+
+    pub fn check_memory_against(need_mb: u64, available_mb: Option<u64>) -> Result<(), String> {
+        match available_mb {
+            Some(avail) if need_mb > avail * 3 / 4 => Err(format!(
+                "this map needs about {need_mb} MB of memory but only {avail} MB is free. Close other apps and try again, or split the map into smaller parts. Nothing was changed."
+            )),
+            _ => Ok(()),
+        }
+    }
+
     /// Cheap checks before a model is decoded. The binary header states how
     /// many instances and classes follow; a damaged or hostile file can claim
     /// numbers that make the decoder reserve more memory than the phone has,
@@ -1616,6 +1651,7 @@ impl Document {
     /// panic inside a parser becomes an error instead of ending the app.
     pub fn decode_guarded(bytes: &[u8]) -> Result<WeakDom, String> {
         Self::validate_model_bytes(bytes)?;
+        Self::check_memory(bytes)?;
         match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| Self::decode(bytes))) {
             Ok(r) => r,
             Err(p) => {
@@ -1627,6 +1663,28 @@ impl Document {
                 log::error!("model decoder panicked on a {} byte file: {why}", bytes.len());
                 Err(format!("the file could not be read safely ({why})"))
             }
+        }
+    }
+
+    /// A place file: the header and the free memory are checked first (a
+    /// place may be far over the model size limit, so that limit isn't), and
+    /// a panic in the parser is an error rather than the end of the app.
+    pub fn decode_place_guarded(bytes: &[u8]) -> Result<WeakDom, String> {
+        let trimmed = strip_bom_and_leading_ws(bytes);
+        if trimmed.starts_with(b"<roblox!") {
+            if trimmed.len() < 32 || trimmed[..14] != b"<roblox!\x89\xff\r\n\x1a\n\x00\x00"[..14] {
+                return Err("not a valid Roblox binary file (damaged or cut-off header)".into());
+            }
+            let classes = i32::from_le_bytes(trimmed[16..20].try_into().unwrap()) as i64;
+            let instances = i32::from_le_bytes(trimmed[20..24].try_into().unwrap()) as i64;
+            if !(0..=Self::MAX_MODEL_CLASSES).contains(&classes) || !(0..=Self::MAX_MODEL_INSTANCES).contains(&instances) {
+                return Err(format!("file header is not plausible ({classes} classes, {instances} instances): the file is damaged"));
+            }
+        }
+        Self::check_memory(bytes)?;
+        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| Self::decode(bytes))) {
+            Ok(r) => r,
+            Err(_) => Err("the file could not be read safely (the reader failed on it)".into()),
         }
     }
 
@@ -1707,8 +1765,9 @@ impl Document {
                         bytes.len() as f64 / 1e6
                     ));
                     if strip_bom_and_leading_ws(&bytes).starts_with(b"<roblox!") {
-                        Self::decode(&bytes)?
+                        Self::decode_place_guarded(&bytes)?
                     } else {
+                        Self::check_memory(&bytes)?;
                         Self::decode_xml(&bytes)?
                     }
                 }
@@ -1716,7 +1775,7 @@ impl Document {
         } else {
             let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
             crate::load_trace::mark(&format!("place read ({:.1} MB)", bytes.len() as f64 / 1e6));
-            Self::decode(&bytes)?
+            Self::decode_place_guarded(&bytes)?
         };
         crate::load_trace::mark("place parsed");
         let kind = kind_from_ext.unwrap_or_else(|| infer_doc_kind(&dom));
@@ -7642,6 +7701,26 @@ mod import_guard_tests {
         b.extend_from_slice(&instances.to_le_bytes());
         b.extend_from_slice(&[0u8; 8]);
         b
+    }
+
+    #[test]
+    fn a_map_the_free_memory_cannot_hold_is_refused_with_the_numbers() {
+        // 150 000 instances: about 600 MB.
+        let big = header(5, 150_000);
+        assert!(Document::estimate_memory_mb(&big) >= 580);
+        let e = Document::check_memory_against(Document::estimate_memory_mb(&big), Some(700)).unwrap_err();
+        assert!(e.contains("MB of memory") && e.contains("700"), "{e}");
+        assert!(Document::check_memory_against(Document::estimate_memory_mb(&big), Some(4000)).is_ok());
+        // Unknown free memory refuses nothing.
+        assert!(Document::check_memory_against(100_000, None).is_ok());
+        // A small file is fine even with little memory.
+        assert!(Document::check_memory_against(Document::estimate_memory_mb(&header(1, 10)), Some(300)).is_ok());
+    }
+
+    #[test]
+    fn a_place_with_a_damaged_header_is_an_error_not_an_abort() {
+        assert!(Document::decode_place_guarded(&header(1, i32::MAX)).is_err());
+        assert!(Document::decode_place_guarded(b"<roblox!short").is_err());
     }
 
     #[test]

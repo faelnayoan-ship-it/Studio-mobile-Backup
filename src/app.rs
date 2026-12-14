@@ -412,6 +412,24 @@ pub struct Editor {
     pub autosave: crate::autosave::AutoSaveState,
     pub import_3d_settings: crate::import_studio::Import3DSettings,
     pub local_load: LocalLoadState,
+    pub pending_insert: Option<PendingInsert>,
+}
+
+/// A model file being read and decoded on a worker thread (Insert from file),
+/// so a big map doesn't freeze the editor while it loads.
+pub struct PendingInsert {
+    pub path: PathBuf,
+    pub parent: Option<Ref>,
+    pub label: String,
+    pub started: Instant,
+    pub rx: std::sync::mpsc::Receiver<Result<InsertRead, String>>,
+}
+
+pub enum InsertRead {
+    /// A Roblox model, decoded and checked.
+    Dom(rbx_dom_weak::WeakDom),
+    /// Not a Roblox file: a 3D format the importer reads.
+    Mesh,
 }
 
 pub struct ActiveLocalLoad {
@@ -703,6 +721,7 @@ impl RustudioApp {
             autosave: crate::autosave::AutoSaveState::new(),
             import_3d_settings: crate::import_studio::Import3DSettings::default(),
             local_load: LocalLoadState::default(),
+            pending_insert: None,
         };
         ed.info(format!(
             "rustudio {} ready. Reflection database has {} classes.",
@@ -1835,6 +1854,40 @@ impl Editor {
                 return;
             }
         }
+        let sync_mode = self.harness.run.no_ui
+            || self.harness.run.screenshot.is_some()
+            || self.harness.selftest.is_some()
+            || self.harness.run.bench.is_some()
+            || self.harness.ui_shots.is_some();
+        if !sync_mode {
+            if self.pending_insert.is_some() {
+                self.warn("Another file is still being read. Wait for it to finish.");
+                return;
+            }
+            let (tx, rx) = std::sync::mpsc::channel();
+            let worker_path = path.clone();
+            let spawned = std::thread::Builder::new()
+                .name("model-insert-read".into())
+                .stack_size(8 * 1024 * 1024)
+                .spawn(move || {
+                    let res = (|| {
+                        let bytes = std::fs::read(&worker_path).map_err(|e| format!("{}: {e}", worker_path.display()))?;
+                        let fmt = Self::detect_model_format(&worker_path, &bytes);
+                        if matches!(fmt, "glb" | "gltf" | "obj" | "fbx" | "stl" | "ply" | "mesh" | "zip") {
+                            return Ok(InsertRead::Mesh);
+                        }
+                        Document::decode_guarded(&bytes)
+                            .map(InsertRead::Dom)
+                            .map_err(|e| format!("Could not decode Roblox model {}: {e}", worker_path.display()))
+                    })();
+                    let _ = tx.send(res);
+                });
+            if spawned.is_ok() {
+                let label = path.file_name().and_then(|s| s.to_str()).unwrap_or("model").to_string();
+                self.pending_insert = Some(PendingInsert { path, parent: explicit_parent, label, started: Instant::now(), rx });
+                return;
+            }
+        }
         match std::fs::read(&path) {
             Ok(bytes) => {
                 let fmt = Self::detect_model_format(&path, &bytes);
@@ -1856,121 +1909,7 @@ impl Editor {
                     .unwrap_or_else(|| self.game.doc.default_parent());
                 match Document::decode_guarded(&bytes) {
                     Ok(dom) => {
-                        let roots = dom.root().children().to_vec();
-                        let refs = self.game.doc.paste_dom_groups(
-                            dom,
-                            vec![(roots, parent)],
-                            "Insert from file",
-                        );
-                        if refs.is_empty() {
-                            self.show_import_error(
-                                "Model Import Failed",
-                                format!("Model {} contained no insertable objects", path.display()),
-                            );
-                        } else {
-                            if self.start.visible {
-                                self.start.visible = false;
-                            }
-                            // Reposition inserted BaseParts in front of the camera above ground
-                            // if their combined AABB center is > 128 studs away or below Y = 0.
-                            let mut part_refs: Vec<(Ref, rbx_dom_weak::types::CFrame)> = Vec::new();
-                            let mut min_all = Vec3::splat(f32::MAX);
-                            let mut max_all = Vec3::splat(f32::MIN);
-                            let mut stack: Vec<Ref> = refs.clone();
-                            while let Some(r) = stack.pop() {
-                                if let Some(inst) = self.game.doc.dom.get_by_ref(r) {
-                                    stack.extend_from_slice(inst.children());
-                                    if doc::is_a(&inst.class, "BasePart") {
-                                        if let Some(rbx_dom_weak::types::Variant::CFrame(cf)) =
-                                            inst.properties.get(&rbx_dom_weak::ustr("CFrame"))
-                                        {
-                                            let pos = Vec3::new(cf.position.x, cf.position.y, cf.position.z);
-                                            if pos.is_finite() {
-                                                let half = match inst.properties.get(&rbx_dom_weak::ustr("Size")) {
-                                                    Some(rbx_dom_weak::types::Variant::Vector3(s))
-                                                        if s.x.is_finite() && s.y.is_finite() && s.z.is_finite() =>
-                                                    {
-                                                        Vec3::new(s.x.abs(), s.y.abs(), s.z.abs()) * 0.5
-                                                    }
-                                                    _ => Vec3::splat(1.0),
-                                                };
-                                                min_all = min_all.min(pos - half);
-                                                max_all = max_all.max(pos + half);
-                                                part_refs.push((r, *cf));
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            if !part_refs.is_empty() && min_all.is_finite() && max_all.is_finite() {
-                                let center = (min_all + max_all) * 0.5;
-                                let cam_pos = self.game.cam.pos;
-                                if center.distance(cam_pos) > 128.0 || center.y < 0.0 {
-                                    let extent = (max_all - min_all).max(Vec3::splat(0.5));
-                                    let radius = (extent.length() * 0.5).max(1.0);
-                                    let dist = (radius * 2.5).clamp(8.0, 64.0);
-                                    let target_pt = cam_pos + self.game.cam.forward() * dist;
-                                    let min_center_y = extent.y * 0.5 + 0.5;
-                                    let target_center =
-                                        Vec3::new(target_pt.x, target_pt.y.max(min_center_y), target_pt.z);
-                                    let delta = target_center - center;
-                                    let changes: Vec<_> =
-                                        part_refs
-                                            .into_iter()
-                                            .map(|(r, cf)| {
-                                                let moved = rbx_dom_weak::types::CFrame::new(
-                                                    rbx_dom_weak::types::Vector3::new(
-                                                        cf.position.x + delta.x,
-                                                        cf.position.y + delta.y,
-                                                        cf.position.z + delta.z,
-                                                    ),
-                                                    cf.orientation,
-                                                );
-                                                (
-                                                    r,
-                                                    rbx_dom_weak::ustr("CFrame"),
-                                                    rbx_dom_weak::types::Variant::CFrame(moved),
-                                                )
-                                            })
-                                            .collect();
-                                    self.game.doc.set_props("Place inserted model", changes, None);
-                                }
-                            }
-                            let mut first_anim_clip: Option<Ref> = None;
-                            let mut anim_clip_count = 0usize;
-                            let mut clip_stack = refs.clone();
-                            while let Some(cr) = clip_stack.pop() {
-                                if let Some(ci) = self.game.doc.dom.get_by_ref(cr) {
-                                    if matches!(ci.class.as_str(), "KeyframeSequence" | "CurveAnimation") {
-                                        if first_anim_clip.is_none() {
-                                            first_anim_clip = Some(cr);
-                                        }
-                                        anim_clip_count += 1;
-                                    } else {
-                                        clip_stack.extend_from_slice(ci.children());
-                                    }
-                                }
-                            }
-                            if let Some(clip_r) = first_anim_clip {
-                                self.select_imported_clip(clip_r);
-                            }
-                            self.explorer.expanded.insert(parent);
-                            if anim_clip_count > 0 {
-                                self.info(format!(
-                                    "Inserted {} object(s) ({} animation clip(s)) from {}",
-                                    refs.len(),
-                                    anim_clip_count,
-                                    path.display()
-                                ));
-                            } else {
-                                self.info(format!(
-                                    "Inserted {} object(s) from {}",
-                                    refs.len(),
-                                    path.display()
-                                ));
-                            }
-                            self.select(refs);
-                        }
+                        self.place_decoded_model(dom, &path, parent);
                     }
                     Err(e) => {
                         self.show_import_error(
@@ -1981,6 +1920,126 @@ impl Editor {
                 }
             }
             Err(e) => self.show_import_error("Model Import Failed", format!("{}: {e}", path.display())),
+        }
+    }
+
+    /// A model that was read and decoded: puts it in the place at `parent`,
+    /// moves it in front of the camera when it came from far away, selects it.
+    pub(crate) fn place_decoded_model(&mut self, dom: rbx_dom_weak::WeakDom, path: &std::path::Path, parent: Ref) {
+        let roots = dom.root().children().to_vec();
+        let refs = self.game.doc.paste_dom_groups(
+            dom,
+            vec![(roots, parent)],
+            "Insert from file",
+        );
+        if refs.is_empty() {
+            self.show_import_error(
+                "Model Import Failed",
+                format!("Model {} contained no insertable objects", path.display()),
+            );
+        } else {
+            if self.start.visible {
+                self.start.visible = false;
+            }
+            // Reposition inserted BaseParts in front of the camera above ground
+            // if their combined AABB center is > 128 studs away or below Y = 0.
+            let mut part_refs: Vec<(Ref, rbx_dom_weak::types::CFrame)> = Vec::new();
+            let mut min_all = Vec3::splat(f32::MAX);
+            let mut max_all = Vec3::splat(f32::MIN);
+            let mut stack: Vec<Ref> = refs.clone();
+            while let Some(r) = stack.pop() {
+                if let Some(inst) = self.game.doc.dom.get_by_ref(r) {
+                    stack.extend_from_slice(inst.children());
+                    if doc::is_a(&inst.class, "BasePart") {
+                        if let Some(rbx_dom_weak::types::Variant::CFrame(cf)) =
+                            inst.properties.get(&rbx_dom_weak::ustr("CFrame"))
+                        {
+                            let pos = Vec3::new(cf.position.x, cf.position.y, cf.position.z);
+                            if pos.is_finite() {
+                                let half = match inst.properties.get(&rbx_dom_weak::ustr("Size")) {
+                                    Some(rbx_dom_weak::types::Variant::Vector3(s))
+                                        if s.x.is_finite() && s.y.is_finite() && s.z.is_finite() =>
+                                    {
+                                        Vec3::new(s.x.abs(), s.y.abs(), s.z.abs()) * 0.5
+                                    }
+                                    _ => Vec3::splat(1.0),
+                                };
+                                min_all = min_all.min(pos - half);
+                                max_all = max_all.max(pos + half);
+                                part_refs.push((r, *cf));
+                            }
+                        }
+                    }
+                }
+            }
+            if !part_refs.is_empty() && min_all.is_finite() && max_all.is_finite() {
+                let center = (min_all + max_all) * 0.5;
+                let cam_pos = self.game.cam.pos;
+                if center.distance(cam_pos) > 128.0 || center.y < 0.0 {
+                    let extent = (max_all - min_all).max(Vec3::splat(0.5));
+                    let radius = (extent.length() * 0.5).max(1.0);
+                    let dist = (radius * 2.5).clamp(8.0, 64.0);
+                    let target_pt = cam_pos + self.game.cam.forward() * dist;
+                    let min_center_y = extent.y * 0.5 + 0.5;
+                    let target_center =
+                        Vec3::new(target_pt.x, target_pt.y.max(min_center_y), target_pt.z);
+                    let delta = target_center - center;
+                    let changes: Vec<_> =
+                        part_refs
+                            .into_iter()
+                            .map(|(r, cf)| {
+                                let moved = rbx_dom_weak::types::CFrame::new(
+                                    rbx_dom_weak::types::Vector3::new(
+                                        cf.position.x + delta.x,
+                                        cf.position.y + delta.y,
+                                        cf.position.z + delta.z,
+                                    ),
+                                    cf.orientation,
+                                );
+                                (
+                                    r,
+                                    rbx_dom_weak::ustr("CFrame"),
+                                    rbx_dom_weak::types::Variant::CFrame(moved),
+                                )
+                            })
+                            .collect();
+                    self.game.doc.set_props("Place inserted model", changes, None);
+                }
+            }
+            let mut first_anim_clip: Option<Ref> = None;
+            let mut anim_clip_count = 0usize;
+            let mut clip_stack = refs.clone();
+            while let Some(cr) = clip_stack.pop() {
+                if let Some(ci) = self.game.doc.dom.get_by_ref(cr) {
+                    if matches!(ci.class.as_str(), "KeyframeSequence" | "CurveAnimation") {
+                        if first_anim_clip.is_none() {
+                            first_anim_clip = Some(cr);
+                        }
+                        anim_clip_count += 1;
+                    } else {
+                        clip_stack.extend_from_slice(ci.children());
+                    }
+                }
+            }
+            if let Some(clip_r) = first_anim_clip {
+                self.select_imported_clip(clip_r);
+            }
+            self.explorer.expanded.insert(parent);
+            if anim_clip_count > 0 {
+                self.info(format!(
+                    "Inserted {} object(s) ({} animation clip(s)) from {}",
+                    refs.len(),
+                    anim_clip_count,
+                    path.display()
+                ));
+            } else {
+                self.info(format!(
+                    "Inserted {} object(s) from {}",
+                    refs.len(),
+                    path.display()
+                ));
+            }
+            self.select(refs);
         }
     }
 
@@ -4620,6 +4679,62 @@ impl Editor {
         }
     }
 
+    /// Where an inserted model goes: the Explorer row it was dropped on, else
+    /// Workspace (not whatever non-Workspace service happens to be selected).
+    fn model_insert_parent(&self, explicit_parent: Option<Ref>) -> Ref {
+        explicit_parent
+            .filter(|&r| self.game.doc.exists(r))
+            .map(|target| if target == self.game.doc.dom.root_ref() { self.game.doc.default_parent() } else { target })
+            .unwrap_or_else(|| self.game.doc.default_parent())
+    }
+
+    pub fn poll_pending_insert(&mut self) {
+        let Some(p) = self.pending_insert.as_ref() else { return };
+        let res = match p.rx.try_recv() {
+            Ok(r) => r,
+            Err(std::sync::mpsc::TryRecvError::Empty) => return,
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => Err("The file reader stopped unexpectedly".into()),
+        };
+        let Some(p) = self.pending_insert.take() else { return };
+        match res {
+            Ok(InsertRead::Mesh) => self.import_3d_file(p.path),
+            Ok(InsertRead::Dom(dom)) => {
+                let parent = self.model_insert_parent(p.parent);
+                self.place_decoded_model(dom, &p.path, parent);
+            }
+            Err(e) => self.show_import_error("Model Import Failed", e),
+        }
+    }
+
+    pub(crate) fn pending_insert_modal(&mut self, ctx: &egui::Context) {
+        let Some(p) = self.pending_insert.as_ref() else { return };
+        let label = p.label.clone();
+        let secs = p.started.elapsed().as_secs_f32();
+        let mut cancel = false;
+        egui::Modal::new(egui::Id::new("pending_insert_modal")).show(ctx, |ui| {
+            ui.set_min_width(280.0);
+            ui.set_max_width(420.0);
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.add_space(6.0);
+                ui.strong(format!("Reading {label}..."));
+            });
+            ui.add_space(4.0);
+            ui.weak(format!("Loading the model in the background ({secs:.1}s)"));
+            ui.add_space(8.0);
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button("Cancel").clicked() {
+                    cancel = true;
+                }
+            });
+        });
+        if cancel {
+            self.pending_insert = None;
+        } else {
+            ctx.request_repaint_after(std::time::Duration::from_millis(33));
+        }
+    }
+
     pub fn poll_local_load(&mut self) {
         let Some(active) = self.local_load.active.as_ref() else { return };
         let res = match active.rx.try_recv() {
@@ -6143,6 +6258,7 @@ impl RustudioApp {
         let ed = &mut self.ed;
         ed.poll_file_dialogs();
         ed.poll_local_load();
+        ed.poll_pending_insert();
         self.crash_dialog.show(&ctx);
         #[cfg(target_os = "android")]
         let bootstrapper_active = self.bootstrapper.is_active();
@@ -6424,6 +6540,7 @@ impl RustudioApp {
             ed.confirm_ui(&ctx);
             ed.import_error_modal(&ctx);
             ed.local_load_modal(&ctx);
+            ed.pending_insert_modal(&ctx);
             ed.account_window(&ctx);
             ed.cloud_windows(&ctx);
             ed.mcp_windows(&ctx);
