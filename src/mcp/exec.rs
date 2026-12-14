@@ -116,6 +116,8 @@ impl Editor {
             "file_sync_detach" => self.file_sync_mcp_detach(a).map(|j| ToolResult::json(&j).into()),
             // Eclipse Animator tools: the plugin's handlers, run as Luau in the edit DataModel.
             t if t.starts_with("browser_") => self.mcp_browser(t, a),
+            "toolbox_search" | "toolbox_insert" | "plugin_manager_install" => self.mcp_toolbox_call(tool, a),
+            t if t.starts_with("plugin_manager_") => self.mcp_plugin_manager(t, a).map(Into::into),
             t if t.starts_with("map_") => super::map_tools::luau_args(t, a).and_then(|args| self.mcp_run_luau(&args)),
             t if t.starts_with("eclipse_") => super::eclipse::luau_args(t, a).and_then(|args| self.mcp_run_luau(&args)),
             _ => self.mcp_call_extra(tool, a),
@@ -1007,6 +1009,10 @@ impl Editor {
                     Some(ToolResult::error("The in-app browser exists only in the Android app."))
                 }
             }
+            Op::Toolbox { key, id, parent, allow_scripts, begun } => {
+                let (key, id, parent, allow) = (key.clone(), *id, *parent, *allow_scripts);
+                self.mcp_toolbox_poll(&key, id, parent, allow, begun)
+            }
             Op::Shot { save, requested, settled, asked } => self.mcp_poll_shot(ctx, save.clone(), requested, settled, *asked),
             Op::Play { want } => {
                 let playing = self.game.play.is_some();
@@ -1075,6 +1081,8 @@ impl Editor {
             }
             Op::Shot { .. } => ToolResult::error("The screenshot didn't come back"),
             Op::Browser { .. } => ToolResult::error("The browser didn't answer in 30 seconds"),
+            Op::Toolbox { id: 0, .. } => ToolResult::error("The Creator Store search didn't answer in time (signed in? online?)"),
+            Op::Toolbox { id, .. } => ToolResult::error(format!("Asset {id} wasn't inserted in time (still downloading, or the account can't get it)")),
             Op::Play { want: true } => ToolResult::error(format!("Play didn't start in 2 minutes ({}); read_output may say why", self.mcp_mode())),
             Op::Play { want: false } => ToolResult::error("Play didn't stop in a minute"),
             Op::Input { .. } => ToolResult::error("The input wasn't all sent in time"),
