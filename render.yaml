@@ -1,0 +1,13 @@
+# Optional: host your own STUDIO MOBILE MCP relay on Render (render.com).
+# Dashboard -> New -> Blueprint -> pick this repository and branch.
+# Free instances sleep when idle and can change their terms; see studio-mobile-mcp-server/README.md.
+services:
+  - type: web
+    name: studio-mobile-mcp-relay
+    runtime: docker
+    dockerfilePath: ./studio-mobile-mcp-server/Dockerfile
+    dockerContext: ./studio-mobile-mcp-server
+    plan: free
+    healthCheckPath: /health
+    branch: studio-mobile
+    autoDeploy: true

@@ -1022,3 +1022,8 @@ Map copied into your project	Map berhasil disalin ke project kamu
 Nothing copied	Tidak ada yang disalin
 Map copy failed	Salin map gagal
 Map Copier: choose a place or model file	Penyalin Map: pilih file place atau model
+Roblox refused place {}: this account may not download it. Only places you own, places whose group/owner gave you edit access, or places the owner made copyable can be copied. This app does not bypass that. Roblox said: {}. Ask the owner for the .rbxl file and use Import File.	Roblox menolak place {}: akun ini tidak boleh mengunduhnya. Hanya place milikmu, place yang pemilik/grup beri akses edit, atau place yang pemiliknya buat bisa disalin yang dapat dicopy. Aplikasi ini tidak melewati aturan itu. Kata Roblox: {}. Minta file .rbxl ke pemilik lalu pakai Impor File.
+Roblox has no place with ID {}. Use the Place ID (the number in roblox.com/games/<ID>/…), not a Universe ID or an asset ID.	Roblox tidak punya place dengan ID {}. Pakai Place ID (angka di roblox.com/games/<ID>/…), bukan Universe ID atau ID aset.
+Roblox account: signed in (Place IDs can be loaded)	Akun Roblox: sudah masuk (Place ID bisa dimuat)
+Roblox account: not signed in (Place IDs need sign-in; files work without)	Akun Roblox: belum masuk (Place ID perlu masuk; file tetap bisa tanpa akun)
+Log	Log

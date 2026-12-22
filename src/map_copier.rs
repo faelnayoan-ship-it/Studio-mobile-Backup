@@ -502,6 +502,13 @@ enum JobResult {
 }
 
 impl MapCopierState {
+    pub fn log_line(&mut self, line: impl Into<String>) {
+        self.log.push(line.into());
+        if self.log.len() > 60 {
+            self.log.remove(0);
+        }
+    }
+
     pub fn job_running(&self) -> bool {
         self.job.is_some()
     }
@@ -516,6 +523,8 @@ pub struct MapCopierState {
     pub error: Option<String>,
     /// (success, headline, details)
     pub notice: Option<(bool, String, Vec<String>)>,
+    /// What the copier did, newest last; shown in the window.
+    pub log: Vec<String>,
     pub disable_scripts: bool,
     pub replace_terrain: bool,
     importing_next: bool,
@@ -531,6 +540,7 @@ impl Default for MapCopierState {
             job: None,
             error: None,
             notice: None,
+            log: Vec::new(),
             disable_scripts: true,
             replace_terrain: false,
             importing_next: false,
@@ -556,13 +566,25 @@ fn fill(template: &str, args: &[&str]) -> String {
 fn explain_download(place: u64, err: &str) -> String {
     let low = err.to_ascii_lowercase();
     let id = place.to_string();
-    if low.contains("403") || low.contains("401") || low.contains("forbidden") || low.contains("unauthor") || low.contains("permission") || low.contains("not allowed") {
+    if low.contains("403")
+        || low.contains("401")
+        || low.contains("409")
+        || low.contains("forbidden")
+        || low.contains("unauthor")
+        || low.contains("permission")
+        || low.contains("not allowed")
+        || low.contains("won't give")
+        || low.contains("uncopylocked")
+    {
         fill(
-            tr("Roblox refused the download of place {}: this account is not allowed to get its file. Map Copier only copies places you own or whose owner gave you edit/copy access. Ask the owner for the .rbxl file and use Import File."),
+            tr("Roblox refused place {}: this account may not download it. Only places you own, places whose group/owner gave you edit access, or places the owner made copyable can be copied. This app does not bypass that. Roblox said: {}. Ask the owner for the .rbxl file and use Import File."),
+            &[&id, err],
+        )
+    } else if low.contains("404") || low.contains("no such place") || low.contains("not found") {
+        fill(
+            tr("Roblox has no place with ID {}. Use the Place ID (the number in roblox.com/games/<ID>/…), not a Universe ID or an asset ID."),
             &[&id],
         )
-    } else if low.contains("404") || low.contains("not found") {
-        fill(tr("Place {} was not found on Roblox."), &[&id])
     } else {
         fill(tr("Could not download place {}: {}"), &[&id, err])
     }
@@ -960,6 +982,7 @@ impl Editor {
         self.ui.map_copier.error = None;
         self.ui.map_copier.notice = None;
         let label = path.file_name().and_then(|s| s.to_str()).unwrap_or("file").to_string();
+        self.ui.map_copier.log_line(format!("Reading file {label}"));
         self.map_copier_start_job(JobKind::Load, label, 4, move |stage| {
             JobResult::Loaded(Box::new(load_from_path(&path, &stage, None, false, None, None, None)))
         });
@@ -976,19 +999,21 @@ impl Editor {
         let place = match rustudio_account::parse_place_ref(&input) {
             Ok(p) => p.place_id,
             Err(e) => {
+                self.ui.map_copier.log_line(format!("ERROR: {e}"));
                 self.ui.map_copier.error = Some(e);
                 return;
             }
         };
+        self.ui.map_copier.log_line(format!("Asking Roblox for place {place} with your account…"));
         let session = self
             .game
             .account
             .shared_client()
             .and_then(|c| c.lock().ok().and_then(|g| g.as_ref().map(|a| a.session.downloader())));
         let Some(session) = session else {
-            self.ui.map_copier.error = Some(
-                tr("Sign in to your Roblox account first (Account menu): a place can only be downloaded with an account that has access to it.").to_string(),
-            );
+            let msg = tr("Sign in to your Roblox account first (Account menu): a place can only be downloaded with an account that has access to it.").to_string();
+            self.ui.map_copier.log_line(format!("ERROR: {msg}"));
+            self.ui.map_copier.error = Some(msg);
             return;
         };
         self.map_copier_start_job(JobKind::Load, format!("Place {place}"), 4, move |stage| {
@@ -1039,6 +1064,8 @@ impl Editor {
         mc.error = None;
         mc.notice = None;
         let label = src.title.clone();
+        let count = src.selected();
+        mc.log_line(format!("Importing {count} objects from \"{label}\"…"));
         self.map_copier_start_job(JobKind::Import, label, 4, move |stage| {
             JobResult::Prepared(Box::new(prepare(&path, place, bits, ends, svc, disable, &stage)))
         });
@@ -1114,6 +1141,10 @@ impl Editor {
         } else {
             self.warn("Map Copier: nothing was imported.");
         }
+        self.ui.map_copier.log_line(format!("{}: {}", if ok { "OK" } else { "FAILED" }, headline));
+        for d in &details {
+            self.ui.map_copier.log_line(format!("  {d}"));
+        }
         self.ui.map_copier.notice = Some((ok, headline, details));
     }
 
@@ -1138,13 +1169,24 @@ impl Editor {
                     let mode = self.ui.map_copier.mode;
                     let mut s = Source::new(l, ctx);
                     s.apply_mode(mode);
+                    self.ui.map_copier.log_line(format!(
+                        "Loaded \"{}\": {} objects, {} MB ({})",
+                        s.title,
+                        s.tree.stats.total,
+                        (s.bytes >> 20).max(1),
+                        if s.tree.is_place { "place" } else { "model" }
+                    ));
                     self.ui.map_copier.source = Some(s);
                 }
-                Err(e) => self.ui.map_copier.error = Some(e),
+                Err(e) => {
+                    self.ui.map_copier.log_line(format!("ERROR: {e}"));
+                    self.ui.map_copier.error = Some(e);
+                }
             },
             JobResult::Prepared(r) => match *r {
                 Ok(p) => self.map_copier_apply(p),
                 Err(e) => {
+                    self.ui.map_copier.log_line(format!("ERROR: {e}"));
                     self.ui.map_copier.notice = Some((false, tr("Map copy failed").to_string(), vec![e]));
                 }
             },
@@ -1182,6 +1224,11 @@ impl Editor {
             .and_then(|i| i.properties.get(&ustr("SmoothGrid")))
             .is_some_and(|v| matches!(v, Variant::BinaryString(b) if AsRef::<[u8]>::as_ref(b).len() > 8));
 
+        let signed_in = self
+            .game
+            .account
+            .shared_client()
+            .is_some_and(|c| c.lock().ok().is_some_and(|g| g.is_some()));
         let mc = &mut self.ui.map_copier;
         egui::Window::new(tr("Map Copier"))
             .id(egui::Id::new("map_copier_window"))
@@ -1214,6 +1261,15 @@ impl Editor {
                         do_load_place = true;
                     }
                 });
+                ui.label(
+                    RichText::new(if signed_in {
+                        tr("Roblox account: signed in (Place IDs can be loaded)")
+                    } else {
+                        tr("Roblox account: not signed in (Place IDs need sign-in; files work without)")
+                    })
+                    .small()
+                    .color(if signed_in { pal.success } else { pal.warning }),
+                );
                 ui.horizontal(|ui| {
                     if ui.add_enabled(!busy, egui::Button::new(tr("Import File (.rbxl .rbxlx .rbxm)"))).clicked() {
                         do_pick_file = true;
@@ -1405,6 +1461,19 @@ impl Editor {
                     if ui.add_enabled(!busy && n > 0, btn).clicked() {
                         do_import = true;
                     }
+                }
+                if !mc.log.is_empty() {
+                    ui.add_space(6.0);
+                    egui::CollapsingHeader::new(RichText::new(tr("Log")).small().color(pal.text_muted))
+                        .default_open(true)
+                        .show(ui, |ui| {
+                            egui::ScrollArea::vertical().id_salt("map_copier_log").max_height(90.0).stick_to_bottom(true).show(ui, |ui| {
+                                for l in &mc.log {
+                                    let c = if l.starts_with("ERROR") || l.starts_with("FAILED") { pal.danger } else { pal.text_dim };
+                                    ui.label(RichText::new(l).monospace().size(10.5).color(c));
+                                }
+                            });
+                        });
                 }
             });
         if !open {
