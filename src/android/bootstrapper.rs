@@ -328,6 +328,16 @@ impl Bootstrapper {
                                     "First-time setup — works offline once downloaded".to_string()
                                 };
                                 ui.label(RichText::new(detail).size(11.5).color(pal.text_muted));
+                                ui.add_space(12.0);
+                                // The download is a background thread: leaving the splash does
+                                // not stop it. Until it finishes, what needs the content (the
+                                // default character, fonts, some textures, Play's player
+                                // scripts) uses the same fallbacks as "Continue Offline".
+                                let btn_w = ui.available_width().max(160.0);
+                                if secondary_button(ui, crate::i18n::tr("Continue now (download keeps running)"), btn_w).clicked() {
+                                    self.continued_offline = true;
+                                    self.enter(Phase::Finalizing(Instant::now()));
+                                }
                             }
                             Phase::AssetsOffline(err) => {
                                 ui.label(
