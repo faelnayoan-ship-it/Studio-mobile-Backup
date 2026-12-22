@@ -28,6 +28,7 @@ pub mod browser_tools;
 pub mod eclipse;
 pub mod map_tools;
 pub mod toolbox_tools;
+pub mod map_copier_tools;
 mod exec;
 mod exec_extra;
 pub mod project_apply;
@@ -157,6 +158,8 @@ pub(crate) enum Op {
     /// A Toolbox search (`id` 0) or insert / plugin install of asset `id`,
     /// waiting on the Creator Store; `key` is the answer's place in the
     /// Toolbox harness. `begun`: the insert has started.
+    /// A Map Copier load (`import` false) or import, finished when its worker is.
+    MapCopier { import: bool },
     Toolbox { key: String, id: u64, parent: Option<rbx_dom_weak::types::Ref>, allow_scripts: bool, begun: bool },
 }
 

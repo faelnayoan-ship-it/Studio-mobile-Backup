@@ -243,6 +243,7 @@ impl Editor {
                 true,
                 Some(self.ui.panels_open.contains("RuANIMATOR") || self.ui.anim.anim_open),
             ),
+            "map_copier" => (!playing, Some(self.ui.map_copier.open)),
             "smart_bones" => (
                 !playing,
                 Some(self.ui.smart_bones.open),
@@ -1060,6 +1061,9 @@ impl Editor {
                 let want = Some(!already_open);
                 self.ui.anim.mode = crate::studio_panels::anim_editor::AnimViewMode::Clip;
                 self.ui.panel_requests.push((Tab::AnimEditor, want));
+            }
+            "map_copier" => {
+                self.ui.map_copier.open = !self.ui.map_copier.open;
             }
             "smart_bones" => {
                 self.ui.smart_bones.open = !self.ui.smart_bones.open;

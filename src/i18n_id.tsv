@@ -958,3 +958,67 @@ In-app browser (sign in to websites)	Browser dalam aplikasi (masuk ke website)
 In-app browser (look at web pages)	Browser dalam aplikasi (melihat halaman web)
 Open addresses in the floating browser and read the page text and links. The browser may be signed in to your accounts, so this is off until you turn it on. It cannot click, type or run scripts.	Buka alamat di browser mengambang dan baca teks serta tautan halaman. Browser mungkin sedang login ke akunmu, jadi ini mati sampai kamu menyalakannya. AI tidak bisa mengeklik, mengetik, atau menjalankan skrip.
 Continue now (download keeps running)	Lanjut sekarang (unduhan tetap berjalan)
+Contacting the free tunnel service (localtunnel)…	Menghubungi layanan terowongan gratis (localtunnel)…
+The free tunnel service is a third party and is often down or blocked on some networks. Retrying automatically; for a stable link set your own relay in Settings.	Layanan terowongan gratis ini milik pihak ketiga dan sering mati/diblokir di beberapa jaringan. Mencoba lagi otomatis; untuk link stabil pasang relay sendiri di Pengaturan.
+Map Copier	Penyalin Map
+Map Copier…	Penyalin Map…
+Copy a map you own, or one whose owner gave you the file or edit access, into the open project. Places are downloaded with your signed-in account and only if Roblox allows it.	Salin map milikmu, atau yang pemiliknya memberi file/akses edit, ke project yang terbuka. Place diunduh dengan akun yang login dan hanya jika Roblox mengizinkan.
+Place ID or game link	Place ID atau link game
+Load	Muat
+Import File (.rbxl .rbxlx .rbxm)	Impor File (.rbxl .rbxlx .rbxm)
+Close source	Tutup sumber
+Downloading	Mengunduh
+Reading file	Membaca file
+Parsing objects	Memproses objek
+Building the list	Menyusun daftar
+Opening source	Membuka sumber
+Selecting what to copy	Memilih yang disalin
+by	oleh
+objects	objek
+place file	file place
+model file	file model
+COPY ALL	SALIN SEMUA
+COPY MAP	SALIN MAP
+COPY MODEL	SALIN MODEL
+COPY FOLDER	SALIN FOLDER
+COPY SCRIPT	SALIN SCRIPT
+COPY TERRAIN	SALIN TERRAIN
+COPY SELECTED	SALIN TERPILIH
+Everything in the source is ticked.	Semua isi sumber dicentang.
+The map and its buildings: Workspace without Terrain, Camera and scripts.	Map dan bangunannya: Workspace tanpa Terrain, Camera, dan script.
+Only Models are listed: tick the ones to copy.	Hanya Model yang ditampilkan: centang yang mau disalin.
+Only Folders are listed: tick the ones to copy.	Hanya Folder yang ditampilkan: centang yang mau disalin.
+Every Script, LocalScript and ModuleScript is ticked, with the folders that hold them.	Semua Script, LocalScript, dan ModuleScript dicentang, beserta folder penampungnya.
+Only the terrain (its voxels, materials and water settings) is ticked.	Hanya terrain (voxel, material, dan pengaturan air) yang dicentang.
+Tick exactly what you want.	Centang persis yang kamu mau.
+Import scripts disabled (safer, review before enabling)	Impor script dalam keadaan nonaktif (lebih aman, periksa dulu sebelum diaktifkan)
+Replace existing terrain	Timpa terrain yang ada
+Import into project	Impor ke project
+Roblox refused the download of place {}: this account is not allowed to get its file. Map Copier only copies places you own or whose owner gave you edit/copy access. Ask the owner for the .rbxl file and use Import File.	Roblox menolak unduhan place {}: akun ini tidak diizinkan mengambil filenya. Map Copier hanya menyalin place milikmu atau yang pemiliknya memberi akses edit/salin. Minta file .rbxl ke pemilik lalu pakai Impor File.
+Place {} was not found on Roblox.	Place {} tidak ditemukan di Roblox.
+Could not download place {}: {}	Gagal mengunduh place {}: {}
+{} is {} MB; the limit on this device is {} MB. Nothing was changed.	{} berukuran {} MB; batas di perangkat ini {} MB. Tidak ada yang diubah.
+Place {} is {} MB; the limit on this device is {} MB. Nothing was changed.	Place {} berukuran {} MB; batas di perangkat ini {} MB. Tidak ada yang diubah.
+Roblox returned an empty file for place {}.	Roblox mengembalikan file kosong untuk place {}.
+Could not read the Roblox file: {}	Gagal membaca file Roblox: {}
+The file has no objects to copy.	File tidak punya objek untuk disalin.
+The source file changed since it was loaded. Load it again.	File sumber berubah sejak dimuat. Muat ulang.
+The reader stopped unexpectedly; nothing was changed.	Pembaca berhenti tiba-tiba; tidak ada yang diubah.
+Could not start the reader.	Gagal memulai pembaca.
+Sign in to your Roblox account first (Account menu): a place can only be downloaded with an account that has access to it.	Masuk ke akun Roblox dulu (menu Akun): place hanya bisa diunduh dengan akun yang punya akses.
+Tick at least one object first.	Centang minimal satu objek dulu.
+Open or create a place first: Map Copier imports into the place that is open.	Buka atau buat place dulu: Map Copier mengimpor ke place yang sedang terbuka.
+The source has no terrain voxels.	Sumber tidak punya voxel terrain.
+The open place has no Terrain object to receive the terrain.	Place yang terbuka tidak punya objek Terrain untuk menerima terrain.
+{} objects entered the open place ({} parts, {} meshes, {} unions, {} models, {} scripts).	{} objek masuk ke place yang terbuka ({} part, {} mesh, {} union, {} model, {} script).
+Terrain copied (undo it separately with Ctrl+Z).	Terrain disalin (batalkan terpisah dengan Ctrl+Z).
+Terrain skipped: the open place already has terrain. Tick "Replace existing terrain" to overwrite it.	Terrain dilewati: place yang terbuka sudah punya terrain. Centang "Timpa terrain yang ada" untuk menimpanya.
+{} objects were renamed "Name (2)" because the name already existed.	{} objek diberi nama "Nama (2)" karena namanya sudah ada.
+{} scripts were imported disabled and have not run. Read them before enabling.	{} script diimpor dalam keadaan nonaktif dan belum berjalan. Baca dulu sebelum diaktifkan.
+Scripts were imported as they are. They only run when you press Play.	Script diimpor apa adanya. Hanya berjalan saat kamu menekan Play.
+Asset references kept: {} Roblox assets, {} built-in. Whether each asset loads is up to Roblox and the owner's permissions; this app does not check them.	Referensi aset dipertahankan: {} aset Roblox, {} bawaan. Apakah tiap aset bisa dimuat tergantung Roblox dan izin pemilik; aplikasi ini tidak memeriksanya.
+{} references point to files on the author's computer and cannot load here, for example: {}	{} referensi menunjuk ke file di komputer pembuat dan tidak bisa dimuat di sini, contoh: {}
+Map copied into your project	Map berhasil disalin ke project kamu
+Nothing copied	Tidak ada yang disalin
+Map copy failed	Salin map gagal
+Map Copier: choose a place or model file	Penyalin Map: pilih file place atau model

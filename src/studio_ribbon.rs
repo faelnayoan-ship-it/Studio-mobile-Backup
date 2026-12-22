@@ -670,6 +670,7 @@ impl Editor {
                                 top_act(ui, ed, "app-window", "Insert GUI", "gui");
                                 top_act(ui, ed, "file-code", "Insert Script", "script");
                                 top_act(ui, ed, "file-import", "Import 3D (Ctrl+M)", "import_3d");
+                                top_act(ui, ed, "map-2", "Map Copier", "map_copier");
                                 top_act(ui, ed, "box-multiple", "Group (Ctrl+G)", "group");
                             }
                             RibbonTab::Model => {
@@ -947,6 +948,8 @@ impl Editor {
                     self.rb(ui, "app-window", "GUI", "gui", false, a);
                     self.rb(ui, "file-code", "Script", "script", false, a);
                     self.import_button(ui, a);
+                    let mc_on = self.action_state("map_copier").1 == Some(true);
+                    self.rb(ui, "map-2", "Map Copier", "map_copier", mc_on, a);
                     divider(ui);
                     self.material_quick_button(ui, a);
                     self.color_quick_button(ui);
@@ -1240,6 +1243,10 @@ impl Editor {
             }
             if ui.button("Import Roblox Model…").clicked() {
                 *act = Some("import_model".into());
+                ui.close();
+            }
+            if ui.button("Map Copier…").clicked() {
+                *act = Some("map_copier".into());
                 ui.close();
             }
             ui.separator();
@@ -2013,6 +2020,7 @@ impl Editor {
                 for (label, a) in [
                     ("Import 3D… (Ctrl+M)", "import_3d"),
                     ("Import Roblox Model…", "import_model"),
+                    ("Map Copier…", "map_copier"),
                 ] {
                     if ui.button(label).clicked() {
                         *act = Some(a.into());

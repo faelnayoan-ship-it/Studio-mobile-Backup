@@ -144,6 +144,7 @@ pub struct UiState {
     pub tools: crate::studio_panels::studio_tools_panels::StudioToolsState,
     pub anim: crate::studio_panels::anim_editor::AnimEditorState,
     pub smart_bones: crate::smart_bones::SmartBonesState,
+    pub map_copier: crate::map_copier::MapCopierState,
     pub recent: Vec<PathBuf>,
 }
 
@@ -184,6 +185,7 @@ impl Default for UiState {
             tools: Default::default(),
             anim: Default::default(),
             smart_bones: Default::default(),
+            map_copier: Default::default(),
             recent: load_recent(),
         }
     }

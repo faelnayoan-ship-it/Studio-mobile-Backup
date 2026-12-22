@@ -1458,6 +1458,7 @@ impl Editor {
                     self.import_3d_settings.pending_path = Some(path);
                 }
             }
+            Purpose::MapCopierFile => self.map_copier_load_file(path),
             Purpose::ImportAnimation => self.import_animation_file(path),
             Purpose::ImportImage => self.import_image_file(path),
             Purpose::ImportAudio => self.import_audio_file(path),
@@ -4892,6 +4893,7 @@ impl Editor {
             || self.game.starting_play_mode().is_some()
             || self.mcp.panel_open
             || self.ui.smart_bones.open
+            || self.ui.map_copier.open
             || !self.mcp.confirm.is_empty()
             || self.file_sync.popover
             || self.file_sync.never_confirm.is_some()
@@ -7403,6 +7405,7 @@ impl RustudioApp {
             ed.character_builder_window(&ctx);
         }
         ed.smart_bones_window(&ctx);
+        ed.map_copier_window(&ctx);
         let sb_dt = ctx.input(|i| i.stable_dt).clamp(0.0, 0.05);
         ed.step_smart_bones_preview(&ctx, sb_dt);
         ed.cloud_windows(&ctx);

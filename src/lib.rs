@@ -69,6 +69,7 @@ mod icons;
 pub mod live_drafts;
 pub mod live_sync;
 pub mod mcp;
+pub mod map_copier;
 pub mod smart_bones;
 pub mod file_sync;
 pub mod layout_store;

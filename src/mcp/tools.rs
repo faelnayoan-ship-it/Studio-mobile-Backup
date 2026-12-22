@@ -176,6 +176,7 @@ pub fn all_tools() -> impl Iterator<Item = &'static ToolDef> {
         .chain(super::browser_tools::TOOLS.iter())
         .chain(super::map_tools::TOOLS.iter())
         .chain(super::toolbox_tools::TOOLS.iter())
+        .chain(super::map_copier_tools::TOOLS.iter())
 }
 
 pub fn find(name: &str) -> Option<&'static ToolDef> {

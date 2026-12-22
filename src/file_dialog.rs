@@ -52,6 +52,8 @@ pub enum Purpose {
     TemplateReplace(String),
     /// File > Import (3D Models: .glb, .gltf, .fbx, .obj, .stl, .ply, .mesh, .zip).
     Import3D,
+    /// Map Copier: the place/model file to copy from.
+    MapCopierFile,
     /// File > Import Animation (.fbx, .glb, .gltf, .rbxm, .rbxmx).
     ImportAnimation,
     /// File > Import Image (.png, .jpg, .webp, .bmp, .tga).

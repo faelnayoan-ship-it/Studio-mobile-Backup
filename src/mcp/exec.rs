@@ -116,6 +116,7 @@ impl Editor {
             "file_sync_detach" => self.file_sync_mcp_detach(a).map(|j| ToolResult::json(&j).into()),
             // Eclipse Animator tools: the plugin's handlers, run as Luau in the edit DataModel.
             t if t.starts_with("browser_") => self.mcp_browser(t, a),
+            t if t.starts_with("map_copier_") => self.mcp_map_copier(t, a),
             "toolbox_search" | "toolbox_insert" | "plugin_manager_install" => self.mcp_toolbox_call(tool, a),
             t if t.starts_with("plugin_manager_") => self.mcp_plugin_manager(t, a).map(Into::into),
             t if t.starts_with("map_") => super::map_tools::luau_args(t, a).and_then(|args| self.mcp_run_luau(&args)),
@@ -1009,6 +1010,7 @@ impl Editor {
                     Some(ToolResult::error("The in-app browser exists only in the Android app."))
                 }
             }
+            Op::MapCopier { import } => self.mcp_map_copier_poll(*import),
             Op::Toolbox { key, id, parent, allow_scripts, begun } => {
                 let (key, id, parent, allow) = (key.clone(), *id, *parent, *allow_scripts);
                 self.mcp_toolbox_poll(&key, id, parent, allow, begun)
@@ -1081,6 +1083,7 @@ impl Editor {
             }
             Op::Shot { .. } => ToolResult::error("The screenshot didn't come back"),
             Op::Browser { .. } => ToolResult::error("The browser didn't answer in 30 seconds"),
+            Op::MapCopier { .. } => ToolResult::error("Map Copier didn't finish in time (a very large map may still be working; try map_copier_tree)"),
             Op::Toolbox { id: 0, .. } => ToolResult::error("The Creator Store search didn't answer in time (signed in? online?)"),
             Op::Toolbox { id, .. } => ToolResult::error(format!("Asset {id} wasn't inserted in time (still downloading, or the account can't get it)")),
             Op::Play { want: true } => ToolResult::error(format!("Play didn't start in 2 minutes ({}); read_output may say why", self.mcp_mode())),

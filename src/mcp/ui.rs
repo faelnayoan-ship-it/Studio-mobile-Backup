@@ -569,7 +569,19 @@ impl Editor {
 
             if ts.connecting {
                 ui.add_space(6.0);
-                ui.label(RichText::new("Opening public tunnel and registering with relay…").small().color(t.warning));
+                if self.mcp.settings.relay_url.trim().is_empty() {
+                    ui.label(RichText::new("Contacting the free tunnel service (localtunnel)…").small().color(t.warning));
+                } else {
+                    ui.label(RichText::new("Opening public tunnel and registering with relay…").small().color(t.warning));
+                }
+                if let Some(err) = &ts.error {
+                    ui.label(RichText::new(err).small().color(t.danger));
+                    ui.label(
+                        RichText::new("The free tunnel service is a third party and is often down or blocked on some networks. Retrying automatically; for a stable link set your own relay in Settings.")
+                            .small()
+                            .color(t.text_dim),
+                    );
+                }
             } else if let Some(err) = &ts.error {
                 ui.add_space(6.0);
                 ui.label(RichText::new(err).small().color(t.danger));
